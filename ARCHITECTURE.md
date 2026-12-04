@@ -33,58 +33,93 @@ This document describes the internal architecture of **artifact-json**, a zero-d
 
 ## 2. Module Dependency Graph
 
-```
-                    ┌─────────────────────┐
-                    │     JsonNode        │  (sealed interface)
-                    │  (model/JsonNode)   │
-                    └──────────┬──────────┘
-                               │
-         ┌─────────────────────┼─────────────────────┐
-         ▼                     ▼                     ▼
-┌─────────────────┐   ┌───────────────┐    ┌─────────────────┐
-│  JsonObject     │   │  JsonArray    │    │  JsonValue      │
-│  (mutable map)  │   │  (mutable list)│   │  (String/Number/│
-│                 │   │               │    │   Boolean/Null) │
-└────────┬────────┘   └───────┬───────┘    └────────┬────────┘
-         │                    │                     │
-         │                    │                     │
-         └────────────────────┼─────────────────────┘
-                              │
-         ┌────────────────────┼────────────────────┐
-         ▼                    ▼                    ▼
-┌────────────────┐   ┌────────────────┐   ┌────────────────┐
-│  FastJsonEngine│   │ JsonStreamReader│   │  JsonWriter    │
-│  (parse)       │   │ (streamArray)   │   │ (serialize)    │
-└───────┬────────┘   └───────┬────────┘   └───────┬────────┘
-        │                    │                    │
-        ▼                    ▼                    ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Extensions / Higher-level APIs            │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐        │
-│  │JsonPointer│ │ JsonPatch │ │ JsonEdit  │ │JsonSearch │        │
-│  └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘        │
-│       │            │            │            │               │
-│       └────────────┴────────────┴────────────┘               │
-│                              │                                 │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐        │
-│  │JsonQuery │ │ JsonFlow │ │JsonConverter│ │JsonMasker │        │
-│  │(SQL-like)│ │(reactive)│ │(8 formats) │ │(redact)   │        │
-│  └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘        │
-└───────┼─────────────┼────────────┼────────────┼──────────────┘
-        │             │            │            │
-        ▼             ▼            ▼            ▼
-┌─────────────────────────────────────────────────────────────┐
-│                      Data Binding Layer                      │
-│  ┌─────────────────┐  ┌─────────────────┐                    │
-│  │ CustomObjectMapper│ │ FastObjectMapper │                   │
-│  │ (annotations)    │ │ (reflection-free)│                    │
-│  └────────┬────────┘  └────────┬────────┘                    │
-└───────────┼────────────────────┼─────────────────────────────┘
-            ▼                    ▼
-    ┌─────────────────────────────────────┐
-    │         TypeAdapter (SPI)           │
-    │    (custom serializers/deserializers)│
-    └─────────────────────────────────────┘
+```mermaid
+graph TD
+    %% Core Model
+    JsonNode[JsonNode<br/>sealed interface]
+    JsonObject[JsonObject<br/>mutable Map<String, JsonNode>]
+    JsonArray[JsonArray<br/>mutable List<JsonNode>]
+    JsonValue[JsonValue<br/>String/Number/Boolean/Null]
+
+    JsonNode --> JsonObject
+    JsonNode --> JsonArray
+    JsonNode --> JsonValue
+
+    %% Core Operations
+    FastJsonEngine[FastJsonEngine<br/>parse]
+    JsonStreamReader[JsonStreamReader<br/>streamArray]
+    JsonWriter[JsonWriter<br/>serialize]
+
+    JsonObject --> FastJsonEngine
+    JsonArray --> FastJsonEngine
+    JsonValue --> FastJsonEngine
+    JsonObject --> JsonStreamReader
+    JsonArray --> JsonStreamReader
+    JsonValue --> JsonStreamReader
+    JsonObject --> JsonWriter
+    JsonArray --> JsonWriter
+    JsonValue --> JsonWriter
+
+    %% Extensions / Higher-level APIs
+    JsonPointer[JsonPointer<br/>RFC 6901]
+    JsonPatch[JsonPatch<br/>RFC 6902]
+    JsonEdit[JsonEdit<br/>deep mutation]
+    JsonSearch[JsonSearch<br/>byKey/findAll]
+    JsonQuery[JsonQuery<br/>SQL-like]
+    JsonFlow[JsonFlow<br/>reactive Flow]
+    JsonConverter[JsonConverter<br/>8 formats]
+    JsonMasker[JsonMasker<br/>PII redact]
+
+    FastJsonEngine --> JsonPointer
+    JsonStreamReader --> JsonPointer
+    JsonWriter --> JsonPointer
+    FastJsonEngine --> JsonPatch
+    JsonStreamReader --> JsonPatch
+    JsonWriter --> JsonPatch
+    FastJsonEngine --> JsonEdit
+    JsonStreamReader --> JsonEdit
+    JsonWriter --> JsonEdit
+    FastJsonEngine --> JsonSearch
+    JsonStreamReader --> JsonSearch
+    JsonWriter --> JsonSearch
+    FastJsonEngine --> JsonQuery
+    JsonStreamReader --> JsonQuery
+    JsonWriter --> JsonQuery
+    FastJsonEngine --> JsonFlow
+    JsonStreamReader --> JsonFlow
+    JsonWriter --> JsonFlow
+    FastJsonEngine --> JsonConverter
+    JsonStreamReader --> JsonConverter
+    JsonWriter --> JsonConverter
+    FastJsonEngine --> JsonMasker
+    JsonStreamReader --> JsonMasker
+    JsonWriter --> JsonMasker
+
+    %% Data Binding Layer
+    CustomObjectMapper[CustomObjectMapper<br/>annotations]
+    FastObjectMapper[FastObjectMapper<br/>reflection-free]
+    TypeAdapter[TypeAdapter<br/>SPI]
+
+    JsonPointer --> CustomObjectMapper
+    JsonPatch --> CustomObjectMapper
+    JsonEdit --> CustomObjectMapper
+    JsonSearch --> CustomObjectMapper
+    JsonQuery --> CustomObjectMapper
+    JsonFlow --> CustomObjectMapper
+    JsonConverter --> CustomObjectMapper
+    JsonMasker --> CustomObjectMapper
+
+    JsonPointer --> FastObjectMapper
+    JsonPatch --> FastObjectMapper
+    JsonEdit --> FastObjectMapper
+    JsonSearch --> FastObjectMapper
+    JsonQuery --> FastObjectMapper
+    JsonFlow --> FastObjectMapper
+    JsonConverter --> FastObjectMapper
+    JsonMasker --> FastObjectMapper
+
+    CustomObjectMapper --> TypeAdapter
+    FastObjectMapper --> TypeAdapter
 ```
 
 **Key principle**: All higher-level modules (`JsonPointer`, `JsonQuery`, `JsonFlow`, etc.) operate **only on the `JsonNode` tree** — no separate internal representations, no translation layers.

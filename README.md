@@ -257,6 +257,42 @@ Key pages:
 - [Benchmarks](docs/benchmarks.md)
 - [Contributing](CONTRIBUTING.md)
 
+### Architecture
+
+For a detailed architecture overview including module dependency graphs, data flows, and design principles, see **[ARCHITECTURE.md](ARCHITECTURE.md)**.
+
+```mermaid
+graph TD
+    JsonNode[JsonNode<br/>sealed interface]
+    JsonObject[JsonObject]
+    JsonArray[JsonArray]
+    JsonValue[JsonValue]
+    FastJsonEngine[FastJsonEngine]
+    JsonStreamReader[JsonStreamReader]
+    JsonWriter[JsonWriter]
+    Extensions[Extensions / Higher-level APIs]
+    DataBinding[Data Binding Layer]
+    TypeAdapter[TypeAdapter SPI]
+
+    JsonNode --> JsonObject
+    JsonNode --> JsonArray
+    JsonNode --> JsonValue
+    JsonObject --> FastJsonEngine
+    JsonArray --> FastJsonEngine
+    JsonValue --> FastJsonEngine
+    JsonObject --> JsonStreamReader
+    JsonArray --> JsonStreamReader
+    JsonValue --> JsonStreamReader
+    JsonObject --> JsonWriter
+    JsonArray --> JsonWriter
+    JsonValue --> JsonWriter
+    FastJsonEngine --> Extensions
+    JsonStreamReader --> Extensions
+    JsonWriter --> Extensions
+    Extensions --> DataBinding
+    DataBinding --> TypeAdapter
+```
+
 ## Build from source
 
 ### Windows

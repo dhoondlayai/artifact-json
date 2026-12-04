@@ -82,14 +82,13 @@ public final class JsonTraversal {
             JsonNode current = stack.pop();
             consumer.accept(current);
             if (current instanceof JsonObject obj) {
-                // Push in reverse order so left-to-right is processed first
-                List<JsonNode> vals = new ArrayList<>(obj.fields().values());
-                for (int i = vals.size() - 1; i >= 0; i--)
-                    stack.push(vals.get(i));
+                // SequencedMap.reversed() gives a zero-copy reverse view (JDK 21+).
+                for (JsonNode value : obj.fieldsSequenced().reversed().values())
+                    stack.push(value);
             } else if (current instanceof JsonArray arr) {
-                List<JsonNode> elems = arr.elements();
-                for (int i = elems.size() - 1; i >= 0; i--)
-                    stack.push(elems.get(i));
+                // List.reversed() is a zero-copy view as well (JDK 21+).
+                for (JsonNode element : arr.elements().reversed())
+                    stack.push(element);
             }
         }
     }

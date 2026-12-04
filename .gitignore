@@ -4,9 +4,7 @@ target/
 .classpath
 .project
 .settings/
-node_modules/
-docs/.vitepress/dist/
-docs/.vitepress/cache/
+site/
 docs/javadoc/
 *.class
 *.jar

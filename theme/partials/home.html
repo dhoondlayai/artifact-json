@@ -1,143 +1,152 @@
 {% from "partials/icons.html" import icon %}
 {% set features = [
-  {'icon': 'braces', 'title': 'Parser and model', 'desc': 'Parse from strings, bytes, buffers, streams, and readers into a sealed, pattern-matchable model.'},
-  {'icon': 'layers', 'title': 'Streaming and NDJSON', 'desc': 'Process arrays and newline-delimited records in bounded memory with virtual-thread parallelism.'},
-  {'icon': 'search', 'title': 'Search and editing', 'desc': 'Find every match with RFC 6901 paths, then set or create values at any depth in one call.'},
-  {'icon': 'shield', 'title': 'Standards first', 'desc': 'RFC 8259 parsing, RFC 6901 pointers, RFC 6902 patch, and RFC 7386 merge patch.'},
-  {'icon': 'bolt', 'title': 'Reactive streams', 'desc': 'Bridge JSON into java.util.concurrent.Flow with map, filter, collect, and writers.'},
-  {'icon': 'table', 'title': 'SQL-like queries', 'desc': 'Select, filter, order, limit, join, and aggregate without leaving the JSON tree.'},
-  {'icon': 'shuffle', 'title': 'Format conversion', 'desc': 'Convert between JSON, CSV, XML, YAML, Properties, Markdown, and HTML tables.'},
-  {'icon': 'lock', 'title': 'Security controls', 'desc': 'Parse limits, PII masking, and controlled data binding for untrusted payloads.'}
+  {'icon': 'braces', 'title': 'Parser and model', 'desc': 'Parse from strings, bytes, buffers, streams, and readers into a sealed, pattern-matchable model.', 'code': 'FastJsonEngine.parse(json)'},
+  {'icon': 'layers', 'title': 'Streaming and NDJSON', 'desc': 'Process arrays and newline-delimited records in bounded memory with virtual-thread parallelism.', 'code': 'JsonStreamReader.streamArray(fn)'},
+  {'icon': 'search', 'title': 'Search and editing', 'desc': 'Find every match with RFC 6901 paths, then set or create values at any depth in one call.', 'code': 'JsonEdit.set(root, "/path", value)'},
+  {'icon': 'shield', 'title': 'Standards first', 'desc': 'RFC 8259 parsing, RFC 6901 pointers, RFC 6902 patch, and RFC 7386 merge patch.', 'code': 'JsonPatch.apply(root, patch)'},
+  {'icon': 'bolt', 'title': 'Reactive streams', 'desc': 'Bridge JSON into java.util.concurrent.Flow with map, filter, collect, and writers.', 'code': 'JsonFlow.collect(flow)'},
+  {'icon': 'table', 'title': 'SQL-like queries', 'desc': 'Select, filter, order, limit, join, and aggregate without leaving the JSON tree.', 'code': 'JsonQuery.from(arr).select(...).execute()'},
+  {'icon': 'shuffle', 'title': 'Format conversion', 'desc': 'Convert between JSON, CSV, XML, YAML, Properties, Markdown, and HTML tables.', 'code': 'JsonConverter.toCsv(array)'},
+  {'icon': 'lock', 'title': 'Security controls', 'desc': 'Parse limits, PII masking, and controlled data binding for untrusted payloads.', 'code': 'new JsonMasker("****").mask(root)'}
 ] %}
+
 <section id="main-content" class="hero-surface relative isolate overflow-hidden border-b border-slate-200/70 dark:border-white/10">
   <div class="hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
-  <div class="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-24 lg:px-8">
+  <div class="mx-auto max-w-7xl px-4 pb-24 pt-20 sm:px-6 sm:pb-32 sm:pt-28 lg:px-8">
     <div class="mx-auto max-w-3xl text-center">
-      <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-[11.5px] font-medium text-slate-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+      <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-emerald-500)_18%,transparent)]" aria-hidden="true"></span>
         Zero runtime dependencies
         <span class="h-3 w-px bg-slate-200 dark:bg-white/10" aria-hidden="true"></span>
-        Java 25
+        Java 25 certified
       </div>
 
-      <h1 class="mt-7 text-balance text-4xl font-bold leading-[1.08] tracking-tight text-slate-950 sm:text-6xl dark:text-white">
-        A complete JSON toolkit for
-        <span class="bg-gradient-to-r from-brand-700 via-brand-500 to-cyan-500 bg-clip-text text-transparent dark:from-brand-300 dark:via-brand-400 dark:to-cyan-300">Java 25</span>.
+      <h1 class="mt-8 text-balance text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-6xl dark:text-white">
+        JSON for Java 25,<br>
+        <span class="bg-gradient-to-r from-brand-700 via-brand-500 to-cyan-500 bg-clip-text text-transparent dark:from-brand-300 dark:via-brand-400 dark:to-cyan-300">reimagined.</span>
       </h1>
 
-      <p class="mx-auto mt-6 max-w-2xl text-balance text-base leading-7 text-slate-600 sm:text-lg sm:leading-8 dark:text-slate-400">
-        Parsing, streaming, patching, deep search and editing, reactive streams,
-        SQL-like queries, and format conversion in a single jar. No external JSON
-        library and no transitive artifacts.
+      <p class="mx-auto mt-8 max-w-2xl text-balance text-base leading-8 text-slate-600 sm:text-lg dark:text-slate-400">
+        A single-jar JSON toolkit: streaming, deep search and editing, reactive
+        <code>Flow</code>, SQL-like queries, and format conversion. No external
+        JSON library, no transitive dependencies, no surprises.
       </p>
 
-      <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <a href="{{ 'getting-started/'|url }}" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 hover:shadow-brand-600/30 focus-visible:outline-brand-600 sm:w-auto dark:bg-brand-500 dark:hover:bg-brand-400 dark:focus-visible:outline-brand-400">
-          Get started
-          {{ icon('arrow-right', 'h-4 w-4') }}
+      <div class="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5">
+        <a href="{{ 'getting-started/'|url }}" class="inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-600 px-8 py-4 text-base font-semibold text-white shadow-xl shadow-brand-600/30 transition hover:bg-brand-700 hover:shadow-brand-600/40 hover:-translate-y-1 focus-visible:outline-brand-600 sm:w-auto dark:bg-brand-500 dark:hover:bg-brand-400 dark:focus-visible:outline-brand-400">
+          Start building →
+          {{ icon('arrow-right', 'h-5 w-5') }}
         </a>
-        <a href="https://github.com/dhoondlayai/artifact-json" target="_blank" rel="noopener" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 sm:w-auto dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:border-white/25 dark:hover:bg-white/10 dark:hover:text-white">
-          {{ icon('github', 'h-4 w-4') }}
-          View on GitHub
+        <a href="https://github.com/dhoondlayai/artifact-json" target="_blank" rel="noopener" class="inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-300 bg-white px-8 py-4 text-base font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 hover:-translate-y-1 sm:w-auto dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:border-white/25 dark:hover:bg-white/10 dark:hover:text-white">
+          {{ icon('github', 'h-5 w-5') }}
+          Star on GitHub
         </a>
       </div>
 
-      <div class="mx-auto mt-10 max-w-xl overflow-hidden rounded-xl border border-white/10 bg-slate-950 text-left shadow-2xl shadow-slate-950/25 ring-1 ring-slate-950/10 dark:shadow-black/40">
-        <div class="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
-          <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
-          <span class="ml-2 text-[11px] font-medium text-slate-500">build.gradle</span>
+      <div class="mx-auto mt-16 max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-slate-950 text-left shadow-2xl shadow-slate-950/30 ring-1 ring-slate-950/10 dark:shadow-black/40">
+        <div class="flex items-center gap-2 border-b border-white/10 px-5 py-3">
+          <span class="h-2 w-2 rounded-full bg-rose-400/80"></span>
+          <span class="h-2 w-2 rounded-full bg-amber-400/80"></span>
+          <span class="h-2 w-2 rounded-full bg-emerald-400/80"></span>
+          <span class="ml-3 text-[11px] font-medium text-slate-400">build.gradle</span>
         </div>
-        <div class="flex items-center gap-3 px-4 py-4">
-          <span class="select-none font-mono text-xs text-slate-600">$</span>
+        <div class="flex items-center gap-3 px-5 py-4">
+          <span class="select-none font-mono text-xs text-slate-500">$</span>
           <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px] text-slate-200">implementation 'io.github.dhoondlayai:artifact-json:2.1.2'</code>
-          <button type="button" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white" data-copy-text="implementation 'io.github.dhoondlayai:artifact-json:2.1.2'" aria-label="Copy Gradle dependency">
+          <button type="button" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white" data-copy-text="implementation 'io.github.dhoondlayai:artifact-json:2.1.2'" aria-label="Copy Gradle dependency">
             {{ icon('copy', 'h-4 w-4') }}
           </button>
         </div>
       </div>
 
-      <dl class="mx-auto mt-10 grid max-w-lg grid-cols-3 gap-4 text-center">
-        <div>
-          <dt class="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">0</dt>
-          <dd class="mt-1 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">Runtime dependencies</dd>
+      <dl class="mx-auto mt-16 grid max-w-md grid-cols-3 gap-6 text-center">
+        <div class="group">
+          <dt class="text-3xl font-bold tracking-tight text-slate-950 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">0</dt>
+          <dd class="mt-2 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">Runtime dependencies</dd>
         </div>
-        <div class="border-x border-slate-200 dark:border-white/10">
-          <dt class="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">1</dt>
-          <dd class="mt-1 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">Jar to ship</dd>
+        <div class="border-x border-slate-200 dark:border-white/10 group">
+          <dt class="text-3xl font-bold tracking-tight text-slate-950 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">1</dt>
+          <dd class="mt-2 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">Jar to ship</dd>
         </div>
-        <div>
-          <dt class="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">25</dt>
-          <dd class="mt-1 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">Java baseline</dd>
+        <div class="group">
+          <dt class="text-3xl font-bold tracking-tight text-slate-950 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">25</dt>
+          <dd class="mt-2 text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">Java baseline</dd>
         </div>
       </dl>
     </div>
   </div>
 </section>
 
-<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8" aria-labelledby="features-heading">
-  <div class="mx-auto max-w-2xl text-center">
-    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400">One jar, complete toolkit</p>
-    <h2 id="features-heading" class="mt-3 text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">Everything you need to work with JSON.</h2>
-    <p class="mt-4 text-base leading-7 text-slate-500 dark:text-slate-400">A focused API surface with no runtime delegation and no surprise dependencies.</p>
-  </div>
-
-  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    {% for feature in features %}
-    <div class="feature-card">
-      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100 transition group-hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/20">
-        {{ icon(feature.icon, 'h-5 w-5') }}
-      </div>
-      <h3 class="mt-4 text-sm font-semibold text-slate-900 dark:text-white">{{ feature.title }}</h3>
-      <p class="mt-1.5 text-[13px] leading-6 text-slate-500 dark:text-slate-400">{{ feature.desc }}</p>
+<section class="py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400">Why teams choose artifact-json</p>
+      <h2 class="mt-3 text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">Everything you need to work with JSON.</h2>
+      <p class="mt-5 text-base leading-7 text-slate-500 dark:text-slate-400">
+        One focused API surface. No runtime delegation. No surprise dependencies
+        in your dependency graph.
+      </p>
     </div>
-    {% endfor %}
+
+    <div class="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {% for feature in features %}
+      <div class="feature-card group">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100 transition group-hover:bg-brand-100 group-hover:shadow-xl group-hover:shadow-brand-500/10 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/20">
+          {{ icon(feature.icon, 'h-6 w-6') }}
+        </div>
+        <h3 class="mt-5 text-sm font-semibold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">{{ feature.title }}</h3>
+        <p class="mt-2 text-[13px] leading-6 text-slate-500 dark:text-slate-400">{{ feature.desc }}</p>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-white/5">
+          <code class="text-[11px] font-mono text-slate-400 dark:text-slate-500 bg-slate-50/50 dark:bg-white/5 px-2 py-1 rounded">{{ feature.code }}</code>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
   </div>
 </section>
 
-<section class="border-y border-slate-200/70 bg-slate-50/70 dark:border-white/10 dark:bg-white/[0.02]">
-  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
+<section class="border-y border-slate-200/70 bg-slate-50/50 dark:border-white/10 dark:bg-white/[0.02]">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+    <div class="grid gap-16 lg:grid-cols-2 items-center">
       <div class="prose prose-slate docs-prose max-w-none dark:prose-invert">
         {{ page.content }}
       </div>
 
-      <aside class="space-y-4">
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
+      <div class="space-y-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">Start here</p>
-          <ul class="mt-4 space-y-1">
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'getting-started/'|url }}">Installation {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'core-model/'|url }}">Core model {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'parsing/'|url }}">Parsing {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'search/'|url }}">Deep search {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'editing/'|url }}">Deep editing {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
+          <ul class="mt-4 space-y-2">
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'getting-started/'|url }}">Installation {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'core-model/'|url }}">Core model {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'parsing/'|url }}">Parsing {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'search/'|url }}">Deep search {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'editing/'|url }}">Deep editing {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
           </ul>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">Project</p>
-          <ul class="mt-4 space-y-1">
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'benchmarks/'|url }}">Benchmarks {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'contributing/'|url }}">Contributing {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
-            <li><a class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="https://github.com/dhoondlayai/artifact-json" target="_blank" rel="noopener">GitHub {{ icon('external-link', 'h-4 w-4 opacity-40') }}</a></li>
+          <ul class="mt-4 space-y-2">
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'benchmarks/'|url }}">Benchmarks {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="{{ 'contributing/'|url }}">Contributing {{ icon('chevron-right', 'h-4 w-4 opacity-40') }}</a></li>
+            <li><a class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300" href="https://github.com/dhoondlayai/artifact-json" target="_blank" rel="noopener">GitHub {{ icon('external-link', 'h-4 w-4 opacity-40') }}</a></li>
           </ul>
         </div>
 
-        <div class="rounded-2xl border border-brand-200 bg-brand-50/70 p-5 dark:border-brand-500/20 dark:bg-brand-500/[0.07]">
-          <p class="flex items-center gap-2 text-sm font-semibold text-brand-900 dark:text-brand-200">
+        <div class="rounded-2xl border border-brand-200 bg-brand-50/80 p-6 dark:border-brand-500/20 dark:bg-brand-500/[0.1]">
+          <p class="flex items-center gap-2.5 text-sm font-semibold text-brand-900 dark:text-brand-200">
             {{ icon('package', 'h-4 w-4') }}
             Maven Central
           </p>
-          <p class="mt-2 text-[13px] leading-6 text-brand-800/80 dark:text-brand-200/70">
-            Available as <code class="rounded bg-white/70 px-1 py-0.5 font-mono text-[11px] text-brand-900 dark:bg-black/20 dark:text-brand-200">io.github.dhoondlayai:artifact-json</code>.
+          <p class="mt-3 text-[13px] leading-6 text-brand-800/90 dark:text-brand-200/80">
+            Available as <code class="rounded bg-white/70 px-2 py-0.5 font-mono text-[11px] text-brand-900 dark:bg-black/20 dark:text-brand-200">io.github.dhoondlayai:artifact-json</code>.
           </p>
-          <a href="https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 transition hover:text-brand-900 dark:text-brand-300 dark:hover:text-brand-200">
+          <a href="https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-brand-700 transition hover:text-brand-900 dark:text-brand-300 dark:hover:text-brand-200">
             View on Maven Central
             {{ icon('external-link', 'h-3.5 w-3.5') }}
           </a>
         </div>
-      </aside>
+      </div>
     </div>
   </div>
 </section>

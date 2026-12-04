@@ -1,5 +1,5 @@
 ---
-description: A zero-dependency JSON toolkit for Java 25. Parsing, streaming, patching, deep search and editing, reactive streams, queries, and format conversion in one JAR.
+description: A zero-dependency JSON toolkit for Java 25. Parsing, streaming, patching, deep search and editing, reactive streams, queries, and format conversion in one jar.
 ---
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.dhoondlayai/artifact-json.svg?label=Maven%20Central)](https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22)
@@ -7,47 +7,22 @@ description: A zero-dependency JSON toolkit for Java 25. Parsing, streaming, pat
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://dhoondlayai.github.io/artifact-json/)
 
-## Quick start
+# artifact-json
 
-```java
-import io.github.dhoondlayai.artifact.json.extensions.JsonEdit;
-import io.github.dhoondlayai.artifact.json.extensions.JsonPointer;
-import io.github.dhoondlayai.artifact.json.model.JsonNode;
-import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
-import io.github.dhoondlayai.artifact.json.streaming.JsonWriter;
+## A single-jar JSON toolkit for Java 25
 
-// Parse JSON from a text block
-JsonNode root = FastJsonEngine.parse("""
-        {
-          "user": {
-            "name": "Ada",
-            "roles": ["admin"]
-          }
-        }
-        """);
+artifact-json is a complete, zero-dependency JSON library in one jar: a fast
+parser, a mutable sealed model, streaming and NDJSON readers, deterministic
+serialization, RFC 6901/6902/7386 support, deep search and editing, a reactive
+`Flow` bridge, a SQL-like query engine, and native format conversion.
 
-// Read values with safe navigation
-String name = root.get("user").get("name").asText();
+It has **no third-party runtime dependencies**: no external JSON binding library
+and no transitive artifacts in the dependency graph. Just add one dependency
+and start coding.
 
-// Resolve optional paths using JSON Pointer (RFC 6901)
-String city = JsonPointer
-        .resolveOptional(root, "/user/address/city")
-        .map(JsonNode::asText)
-        .orElse("unknown");
+## One minute to your first JSON
 
-// Edit at any depth — creates missing containers automatically
-JsonEdit.set(root, "/user/address/city", "London");
-JsonEdit.append(root, "/user/roles", "engineer");
-
-// Serialize with canonical (deterministic) output
-String canonical = JsonWriter.toCanonicalString(root);
-```
-
-The same operations work without a schema, generated classes, or reflection.
-
-## Install
-
-### Maven
+**Maven:**
 
 ```xml
 <dependency>
@@ -57,55 +32,76 @@ The same operations work without a schema, generated classes, or reflection.
 </dependency>
 ```
 
-### Gradle
+**Gradle:**
 
 ```groovy
 implementation 'io.github.dhoondlayai:artifact-json:2.1.2'
 ```
 
-> **Requirements:** Java 25 or newer. The library has no runtime dependencies.
+Java 25 or newer is required.
 
-## Why artifact-json
+```java
+import io.github.dhoondlayai.artifact.json.extensions.JsonEdit;
+import io.github.dhoondlayai.artifact.json.extensions.JsonPointer;
+import io.github.dhoondlayai.artifact.json.model.JsonNode;
+import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
+import io.github.dhoondlayai.artifact.json.streaming.JsonWriter;
 
-| Area | What you get |
-| :--- | :--- |
-| Runtime | A single JAR with no transitive dependencies |
-| Java version | Built for Java 25 and modern JVM data structures |
-| Parsing | `String`, `byte[]`, `ByteBuffer`, `InputStream`, and `Reader` entry points |
-| Streaming | Bounded-memory array streaming and virtual-thread NDJSON processing |
-| Model | Sealed `JsonNode` hierarchy with pattern matching and typed access |
-| Standards | RFC 8259 parsing, RFC 6901 pointers, RFC 6902 patch, RFC 7386 merge patch |
-| Search | Iterative deep search with RFC 6901 paths for every match |
-| Editing | Create missing containers and set values at any depth in one call |
-| Reactive | `java.util.concurrent.Flow` publishers, map, filter, collect, and writers |
-| Queries | SQL-like select, where, order, limit, join, and aggregation |
-| Conversion | JSON, CSV, XML, YAML, Properties, Markdown, and HTML tables |
+JsonNode root = FastJsonEngine.parse("""
+        {
+          "user": {
+            "name": "Ada",
+            "roles": ["admin"]
+          }
+        }
+        """);
 
-## Documentation map
+String name = root.get("user").get("name").asText();
 
-- [Installation and quick start](getting-started.md)
-- [Core model](core-model.md)
-- [Parsing and options](parsing.md)
-- [Streaming arrays](streaming.md)
-- [NDJSON](ndjson.md)
-- [Serialization](serialization.md)
-- [Deep search](search.md)
-- [Deep editing](editing.md)
-- [JSON Pointer and Patch](pointer-patch.md)
-- [Reactive streams](reactive.md)
-- [SQL-like queries](query.md)
-- [Format conversion](conversion.md)
-- [Security and masking](security.md)
-- [Data binding and proxies](data-binding.md)
-- [Benchmarks](benchmarks.md)
-- [Contributing](contributing.md)
+String city = JsonPointer
+        .resolveOptional(root, "/user/address/city")
+        .map(JsonNode::asText)
+        .orElse("unknown");
+
+JsonEdit.set(root, "/user/address/city", "London");
+JsonEdit.append(root, "/user/roles", "engineer");
+
+String canonical = JsonWriter.toCanonicalString(root);
+```
+
+The same operations work without a schema, generated classes, or reflection.
+
+## What you can do
+
+| Task | Go to |
+|------|-------|
+| Install and run your first example | [Getting started](getting-started.md) |
+| Understand the sealed `JsonNode` model | [Core model](core-model.md) |
+| Parse with safety limits and lossless numbers | [Parsing and options](parsing.md) |
+| Stream large arrays in bounded memory | [Streaming arrays](streaming.md) |
+| Read and write NDJSON records | [NDJSON](ndjson.md) |
+| Serialize compact, pretty, or canonical JSON | [Serialization](serialization.md) |
+| Search and edit at any depth | [Deep search](search.md) · [Deep editing](editing.md) |
+| Apply JSON Pointer, Patch, and merge patch | [JSON Pointer and Patch](pointer-patch.md) |
+| Query JSON with SQL-like syntax | [SQL-like queries](query.md) |
+| Process JSON as reactive `Flow` streams | [Reactive streams](reactive.md) |
+| Convert between JSON, CSV, XML, YAML, and more | [Format conversion](conversion.md) |
+| Parse untrusted input safely and redact secrets | [Security and masking](security.md) |
+| Bind Java objects to and from JSON | [Data binding and proxies](data-binding.md) |
+| See throughput and bandwidth numbers | [Benchmarks](benchmarks.md) |
+| Contribute to the project | [Contributing](contributing.md) |
 
 ## Design principles
 
-1. **In-house code.** Parsing, serialization, search, editing, patching, and streaming are implemented in this repository. There is no runtime delegation to another JSON library.
-2. **Predictable behavior.** RFC-based addressing and patching, deterministic canonical output, and explicit exceptions for invalid paths and types.
-3. **Modern JVM.** Sealed types, pattern matching, sequenced collections, and virtual threads are used where they improve correctness or throughput.
-4. **Bounded resources.** Parse limits, streaming readers, and backpressure-aware reactive publishers make large inputs manageable.
+1. **In-house code.** Parsing, serialization, search, editing, patching, and
+   streaming are implemented in this repository. There is no runtime delegation
+   to another JSON library.
+2. **Predictable behavior.** RFC-based addressing and patching, deterministic
+   canonical output, and explicit exceptions for invalid paths and types.
+3. **Modern JVM.** Sealed types, pattern matching, sequenced collections, and
+   virtual threads are used where they improve correctness or throughput.
+4. **Bounded resources.** Parse limits, streaming readers, and backpressure-aware
+   reactive publishers make large inputs manageable.
 
 ## License
 

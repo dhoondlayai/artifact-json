@@ -108,6 +108,18 @@ public final class JsonArray implements JsonNode, Iterable<JsonNode> {
         return add(new JsonValue(null));
     }
 
+    /** Prepends a node in O(n) (array-backed list). */
+    public JsonArray addFirst(JsonNode node) {
+        data.addFirst(node);
+        return this;
+    }
+
+    /** Appends a node; equivalent to {@link #add(JsonNode)}. */
+    public JsonArray addLast(JsonNode node) {
+        data.addLast(node);
+        return this;
+    }
+
     /**
      * Inserts a node at the specified index, shifting existing elements right.
      *
@@ -140,6 +152,16 @@ public final class JsonArray implements JsonNode, Iterable<JsonNode> {
      */
     public JsonNode remove(int index) {
         return data.remove(index);
+    }
+
+    /** Removes and returns the first element in O(n) (array-backed list). */
+    public JsonNode removeFirst() {
+        return data.removeFirst();
+    }
+
+    /** Removes and returns the last element in O(1). */
+    public JsonNode removeLast() {
+        return data.removeLast();
     }
 
     /**

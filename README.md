@@ -1,144 +1,327 @@
-# 💎 artifact-json: High-Performance JSON Library for Java 21+
+# artifact-json
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.dhoondlayai/artifact-json.svg?label=Maven%20Central)](https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22)
-[![Java Version](https://img.shields.io/badge/Java-21+-orange.svg)](https://www.oracle.com/java/technologies/downloads/)
+[![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://www.oracle.com/java/technologies/downloads/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Documentation](https://img.shields.io/badge/docs-docs.json.devartifact.online-blue.svg)](https://docs.json.devartifact.online/)
 
-**artifact-json** is an enterprise-grade, **zero-dependency** JSON utility for the modern JVM (Java 21+). Optimized for maximum throughput and developer velocity, it offers ultra-fast data transformation, SQL-like JSON querying, and seamless multi-format conversion without the bloat of legacy frameworks.
+**A zero-dependency JSON library for Java 25.**
 
----
+artifact-json is a complete JSON toolkit in a single jar: a fast parser, a mutable
+sealed model, streaming and NDJSON readers, deterministic serialization, RFC
+6901/6902/7386 support, deep search and editing, a reactive `Flow` bridge, a
+SQL-like query engine, and native format conversion.
 
+It has no third-party runtime dependencies: no external JSON binding library and
+no transitive artifacts in the dependency graph.
 
-## 🚀 Key Algorithms & Master Features
+## Why artifact-json
 
-### 1. Advanced Traversal Engine (`JsonTraversal`)
-Navigate complex trees with precision and speed.
-- **DFS / BFS Support**: Switch between depth-first and breadth-first search depending on tree density.
-- **Path-Aware Traversal**: Capture the exact dot-path (e.g., `order.items[2].id`) for every node.
-- **On-the-fly Transformation**: Modify values or structure during a single pass.
+| Area | What you get |
+| :--- | :--- |
+| Runtime | One jar with no transitive runtime dependencies |
+| Java version | Built for Java 25 and modern JVM data structures |
+| Parsing | `String`, `byte[]`, `ByteBuffer`, `InputStream`, and `Reader` entry points |
+| Streaming | Bounded-memory array streaming and virtual-thread NDJSON processing |
+| Model | Sealed `JsonNode` hierarchy with pattern matching and typed access |
+| Standards | RFC 8259 parsing, RFC 6901 pointers, RFC 6902 patch, RFC 7386 merge patch |
+| Search | Iterative deep search with RFC 6901 paths for every match |
+| Editing | Create missing containers and set values at any depth in one call |
+| Reactive | `java.util.concurrent.Flow` publishers, map, filter, collect, and writers |
+| Queries | SQL-like select, where, order, limit, join, grouping, and aggregation |
+| Conversion | JSON, CSV, XML, YAML, Properties, Markdown, and HTML tables |
+| Security | Parse limits, safe access, redaction, PII masking, and field validation |
 
-### 2. Tabular Flatten & Unflatten
-Bridge the gap between nested JSON and flat data structures (like CSV or SQL).
-- **Dot-Notation Flattening**: Convert `{"a": {"b": 1}}` into `{"a.b": 1}`.
-- **Perfect Reconstruction**: Rebuild original complex trees from flat Maps instantly.
+## Install
 
-### 3. 🔥 Killer Feature: In-Memory SQL for JSON (`JsonQuery`)
-Query JSON Arrays using a fluent, SQL-like API. No more manual loops or complex Stream filters.
-```java
-import static io.github.dhoondlayai.artifact.json.query.JsonQuery.SortOrder.DESC;
-
-var results = JsonQuery.from(orderArray)
-    .select("id", "total", "customer.name")
-    .whereGt("total", 100.00)
-    .andContains("customer.name", "John")
-    .orderBy("total", DESC)
-    .limit(10)
-    .execute();
-```
-
-### 4. 🔥 Killer Feature: Zero-Cost Deserialization (`JsonProxy`)
-Map JSON to Java Interfaces without the overhead of heavy POJO instantiation or reflection-based mapping.
-```java
-public interface UserProfile {
-    String getName();
-    void setName(String name);
-    int getAge();
-}
-
-// Create a proxy that reads/writes directly to the underlying JsonNode
-UserProfile profile = JsonProxy.create(UserProfile.class, jsonNode);
-System.out.println(profile.getName());
-profile.setName("New Name"); // Updates the JSON AST instantly!
-```
-
-### 5. 🔥 Killer Feature: Reverse Engineering (`JsonCodeGenerator`)
-Generate production-ready Java source code from any JSON sample.
-```java
-// Instantly outputs the complete Java Record source code for your JSON structures
-String javaSource = JsonCodeGenerator.generateJavaRecords("OrderDto", rootNode);
-Files.writeString(Path.of("OrderDto.java"), javaSource);
-```
-
-### 6. Unified Conversion Suite (`JsonConverter`)
-A single entry point for multi-format transformations:
-- **Formats**: JSON ↔ CSV, XML, YAML, Properties, Markdown, HTML Table.
-- **Formatting**: Compact, Pretty-Print (custom indent), and Minified outputs.
-
-### 7. Security & Redaction (`JsonShield`)
-Safely access data and redact PII (Personally Identifiable Information) with ease.
-```java
-JsonShield shield = new JsonShield(rawInput);
-
-// Null-safe access with defaults
-String apiKey = shield.getString("auth.key", "DEMO_KEY");
-
-// Redact sensitive fields at any depth
-JsonNode safeNode = shield.redact("password", "credit_card", "ssn");
-```
-
----
-
-
----
-
-
-## 📦 Installation
-
-Add this dependency to your `pom.xml`. **Zero transitive dependencies.**
+Maven:
 
 ```xml
 <dependency>
     <groupId>io.github.dhoondlayai</groupId>
     <artifactId>artifact-json</artifactId>
-    <version>2.0.2</version>
+    <version>2.1.0</version>
 </dependency>
 ```
 
----
+Gradle:
 
-## 🏃‍♂️ Quick Start
+```groovy
+implementation 'io.github.dhoondlayai:artifact-json:2.1.0'
+```
+
+Java 25 or newer is required. The library has no runtime dependencies.
+
+## Quick start
 
 ```java
+import io.github.dhoondlayai.artifact.json.extensions.JsonEdit;
+import io.github.dhoondlayai.artifact.json.extensions.JsonPointer;
+import io.github.dhoondlayai.artifact.json.model.JsonNode;
 import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
-import io.github.dhoondlayai.artifact.json.model.*;
+import io.github.dhoondlayai.artifact.json.streaming.JsonWriter;
 
-public class Main {
-    public static void main(String[] args) {
-        // 1. High-speed Parsing
-        String json = "{\"brand\": \"Dhoondlay\", \"specs\": {\"cores\": 16, \"ram\": \"64GB\"}}";
-        JsonObject root = FastJsonEngine.parse(json).asObject();
-
-        // 2. Sealed-Type Pattern Matching (Java 21+)
-        switch (root.get("specs")) {
-            case JsonObject obj -> System.out.println("Cores: " + obj.getInt("cores"));
-            case JsonValue val  -> System.out.println("Literal: " + val.asText());
-            default -> {}
+JsonNode root = FastJsonEngine.parse("""
+        {
+          "user": {
+            "name": "Ada",
+            "roles": ["admin"]
+          }
         }
-        
-        // 3. Easy Modification
-        root.put("status", new JsonValue("active"));
-        
-        // 4. Pretty Printing
-        System.out.println(root.toPrettyString(2));
-    }
+        """);
+
+String name = root.get("user").get("name").asText();
+
+String city = JsonPointer
+        .resolveOptional(root, "/user/address/city")
+        .map(JsonNode::asText)
+        .orElse("unknown");
+
+JsonEdit.set(root, "/user/address/city", "London");
+JsonEdit.append(root, "/user/roles", "engineer");
+
+String canonical = JsonWriter.toCanonicalString(root);
+```
+
+The same operations work without a schema, generated classes, or reflection.
+
+## Core capabilities
+
+### Parse with limits
+
+```java
+import io.github.dhoondlayai.artifact.json.streaming.ParseOptions;
+
+ParseOptions options = ParseOptions.DEFAULT
+        .withMaxDepth(64)
+        .withMaxDocumentSize(8L * 1024 * 1024)
+        .withLosslessNumbers(true);
+
+JsonNode root = FastJsonEngine.parse(bytes, options);
+```
+
+Parse limits reject deeply nested or oversized documents. Lossless mode parses
+decimals as `BigDecimal` for exact financial values.
+
+### Stream large arrays
+
+```java
+import io.github.dhoondlayai.artifact.json.streaming.JsonStreamReader;
+
+try (var reader = new JsonStreamReader(inputStream, ParseOptions.DEFAULT)) {
+    reader.streamArray(element -> process(element));
 }
 ```
 
----
+Memory stays proportional to one element rather than the whole document.
 
-## 🏗️ Technical Architecture
+### Read and write NDJSON
 
-| Layer | Optimized For | Description |
-| :--- | :--- | :--- |
-| **Engine** | Raw Throughput | Hybrid parser using non-blocking NIO and SIMD-friendly loops. |
-| **Model** | Type Safety | Uses Java 21 **Sealed Interfaces** for `JsonNode` hierarchy. |
-| **Query** | Developer Velocity | AST-based query engine for in-memory data filtering. |
-| **Conversion**| Interoperability | Native generators for XML, YAML, and Tabular formats. |
+```java
+import io.github.dhoondlayai.artifact.json.streaming.JsonLines;
 
----
+JsonLines.read(inputStream, ParseOptions.DEFAULT, record -> process(record));
+JsonLines.write(outputStream, records);
 
-## 📝 License
+// Parallel processing with virtual threads and bounded in-flight records
+JsonLines.readParallel(inputStream, ParseOptions.DEFAULT, record -> index.add(record));
+```
 
-Distributed under the **Apache License, Version 2.0**. See `LICENSE` for more information.
+### Search and edit at any depth
 
-Copyright © 2026 [Dhoondlay AI](https://github.com/dhoondlay)
+```java
+import io.github.dhoondlayai.artifact.json.query.JsonSearch;
+
+for (JsonMatch match : JsonSearch.byKey(root, "status")) {
+    JsonEdit.set(root, match.path(), "archived");
+}
+```
+
+Search returns live nodes and RFC 6901 paths. Editing creates missing intermediate
+objects and arrays.
+
+### Apply pointers and patches
+
+```java
+import io.github.dhoondlayai.artifact.json.extensions.JsonPatch;
+
+JsonNode title = JsonPointer.resolve(root, "/store/books/0/title");
+Optional<JsonNode> missing = JsonPointer.resolveOptional(root, "/store/missing");
+
+JsonNode patched = JsonPatch.apply(root, patchArray);       // RFC 6902
+JsonNode merged = JsonPatch.mergePatch(root, mergePatch);   // RFC 7386
+```
+
+Patch operations work on a deep copy and never mutate the source document.
+
+### Query arrays
+
+```java
+import io.github.dhoondlayai.artifact.json.query.JsonQuery;
+
+JsonArray result = JsonQuery.from(orders)
+        .select("id", "customerId", "total")
+        .whereGt("total", 100.0)
+        .whereContains("status", "paid")
+        .orderBy("total", true)
+        .limit(10)
+        .execute();
+```
+
+Terminal aggregation methods include `count`, `sum`, `avg`, `min`, `max`,
+`groupBy`, and `findFirst`.
+
+### Reactive streams
+
+```java
+import io.github.dhoondlayai.artifact.json.reactive.JsonFlow;
+import java.util.List;
+
+List<JsonNode> active = JsonFlow
+        .collect(JsonFlow.filter(
+                JsonFlow.lines(inputStream),
+                node -> node.get("status").asText().equals("active")))
+        .join();
+```
+
+`JsonFlow` publishes through the JDK `Flow` API with virtual-thread producers and
+backpressure. No Reactor or RxJava dependency is required.
+
+### Serialize deterministically
+
+```java
+String compact = JsonWriter.toString(root);
+String pretty = JsonWriter.toPrettyString(root, 2);
+String canonical = JsonWriter.toCanonicalString(root);
+```
+
+Canonical output sorts object keys and normalizes numbers for stable equality,
+cache keys, content hashes, and signatures. It is an in-house deterministic form,
+not a claim of full RFC 8785 coverage for every JavaScript number edge case.
+
+### Convert formats
+
+```java
+import io.github.dhoondlayai.artifact.json.convert.JsonConverter;
+
+String csv = JsonConverter.toCsv(array);
+String xml = JsonConverter.toXml(root, "root");
+String yaml = JsonConverter.toYaml(root);
+String properties = JsonConverter.toProperties(root);
+String markdown = JsonConverter.toMarkdownTable(array);
+String html = JsonConverter.toHtmlTable(array);
+```
+
+CSV and a simple YAML subset can also be read back into JSON.
+
+### Redact sensitive data
+
+```java
+import io.github.dhoondlayai.artifact.json.extensions.JsonMasker;
+
+JsonNode safe = new JsonMasker("****")
+        .addSensitiveKey("password")
+        .addSensitiveKey("ssn")
+        .mask(root);
+```
+
+Redaction walks the whole tree and returns a new document. The original remains
+unchanged.
+
+### Bind Java objects
+
+```java
+import io.github.dhoondlayai.artifact.json.databind.CustomObjectMapper;
+
+CustomObjectMapper mapper = new CustomObjectMapper();
+JsonNode json = mapper.serialize(order);
+Order restored = mapper.deserialize(json, Order.class);
+```
+
+Annotations cover property names, aliases, ignore rules, naming strategies,
+inclusion rules, defaults, required fields, validation, virtual fields, unwrapped
+objects, PII masking, and custom type adapters.
+
+## Documentation
+
+Full documentation, guides, and API examples are published at
+**https://docs.json.devartifact.online/**.
+
+Key pages:
+
+- [Installation and quick start](docs/getting-started.md)
+- [Core model](docs/core-model.md)
+- [Parsing and options](docs/parsing.md)
+- [Streaming arrays](docs/streaming.md)
+- [NDJSON and JSON Lines](docs/ndjson.md)
+- [Serialization](docs/serialization.md)
+- [Deep search](docs/search.md)
+- [Deep editing](docs/editing.md)
+- [JSON Pointer and Patch](docs/pointer-patch.md)
+- [Reactive streams](docs/reactive.md)
+- [SQL-like queries](docs/query.md)
+- [Format conversion](docs/conversion.md)
+- [Security and masking](docs/security.md)
+- [Data binding and proxies](docs/data-binding.md)
+- [Benchmarks](docs/benchmarks.md)
+- [Contributing](CONTRIBUTING.md)
+
+## Build from source
+
+Windows:
+
+```powershell
+.\mvnw.cmd -B test
+.\mvnw.cmd -B package
+```
+
+Linux and macOS:
+
+```bash
+./mvnw -B test
+./mvnw -B package
+```
+
+Build the documentation:
+
+```bash
+python -m pip install -r requirements-docs.txt
+python -m mkdocs build --strict
+python -m mkdocs serve
+```
+
+## Benchmarks
+
+In-house measurements on an Intel Core i5-12400 with Oracle JDK 25.0.4 and a
+3.22 MiB payload of 20,000 records:
+
+| Operation | Throughput | Bandwidth |
+| :--- | ---: | ---: |
+| `parse(byte[])` | 106 ops/s | 341.6 MiB/s |
+| `parse(String)` | 95 ops/s | 305.2 MiB/s |
+| Serialize with `JsonWriter` | 82 ops/s | 264.0 MiB/s |
+| Serialize with `toString()` | 66 ops/s | 213.6 MiB/s |
+
+These numbers are a regression signal and vary by hardware, JDK, payload shape,
+and system load. The dependency-free benchmark harness is in the jar; see
+[Benchmarks](docs/benchmarks.md) for the full method and additional payload
+sizes.
+
+## Compatibility
+
+- Java 25 or newer.
+- No third-party runtime dependencies.
+- The model uses sealed types, records, sequenced collections, and virtual
+  threads where they improve correctness or throughput.
+- The library does not require modules, annotation processors, or generated code.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the build,
+test, documentation, benchmark, and pull request workflow.
+
+For security issues, follow [SECURITY.md](SECURITY.md) and report privately.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

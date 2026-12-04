@@ -1,5 +1,7 @@
 package io.github.dhoondlayai.artifact.json.model;
 
+import io.github.dhoondlayai.artifact.json.exception.JsonTypeException;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -81,6 +83,49 @@ public sealed interface JsonNode permits JsonObject, JsonArray, JsonValue {
     /** Returns {@code true} if this node holds a {@link Boolean}. */
     default boolean isBoolean() {
         return this instanceof JsonValue v && v.value() instanceof Boolean;
+    }
+
+    //
+    // Typed Casts â€” throw a descriptive JsonTypeException on mismatch
+    //
+
+    /**
+     * Returns this node as a {@link JsonObject}.
+     *
+     * @throws JsonTypeException if this node is not an object
+     */
+    default JsonObject asObject() {
+        if (this instanceof JsonObject obj)
+            return obj;
+        throw new JsonTypeException("JsonObject", typeName());
+    }
+
+    /**
+     * Returns this node as a {@link JsonArray}.
+     *
+     * @throws JsonTypeException if this node is not an array
+     */
+    default JsonArray asArray() {
+        if (this instanceof JsonArray arr)
+            return arr;
+        throw new JsonTypeException("JsonArray", typeName());
+    }
+
+    /**
+     * Returns this node as a {@link JsonValue}.
+     *
+     * @throws JsonTypeException if this node is not a scalar value
+     */
+    default JsonValue asValue() {
+        if (this instanceof JsonValue val)
+            return val;
+        throw new JsonTypeException("JsonValue", typeName());
+    }
+
+    private String typeName() {
+        if (this instanceof JsonObject) return "JsonObject";
+        if (this instanceof JsonArray) return "JsonArray";
+        return "JsonValue";
     }
 
     //

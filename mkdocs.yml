@@ -1,0 +1,96 @@
+site_name: artifact-json
+site_description: Zero-dependency JSON for Java 25. Streaming, NDJSON, RFC 6901/6902/7386, deep search and edit, reactive Flow, SQL-like queries, and format conversion.
+site_url: https://docs.json.devartifact.online/
+repo_url: https://github.com/dhoondlayai/artifact-json
+repo_name: dhoondlayai/artifact-json
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Dhoondlay AI. Apache License 2.0.
+
+theme:
+  name: material
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  language: en
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation and quick start: getting-started.md
+      - Core model: core-model.md
+      - Compatibility: compatibility.md
+  - Reading and writing:
+      - Parsing and options: parsing.md
+      - Streaming arrays: streaming.md
+      - NDJSON and JSON Lines: ndjson.md
+      - Serialization: serialization.md
+  - Finding and editing:
+      - Deep search: search.md
+      - Deep editing: editing.md
+      - JSON Pointer and Patch: pointer-patch.md
+  - Query and convert:
+      - SQL-like queries: query.md
+      - Format conversion: conversion.md
+  - Advanced:
+      - Reactive streams: reactive.md
+      - Security and masking: security.md
+      - Data binding and proxies: data-binding.md
+  - Project:
+      - Benchmarks: benchmarks.md
+      - Contributing: contributing.md
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+      title: On this page
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/dhoondlayai/artifact-json
+      name: GitHub
+
+extra_css:
+  - assets/extra.css

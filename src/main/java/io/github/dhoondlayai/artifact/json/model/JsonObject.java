@@ -59,7 +59,7 @@ import java.util.stream.Stream;
  */
 public final class JsonObject implements JsonNode {
 
-    private final Map<String, JsonNode> data;
+    private final LinkedHashMap<String, JsonNode> data;
 
     //
     // Constructors
@@ -114,6 +114,24 @@ public final class JsonObject implements JsonNode {
     /** Puts a null JSON value for the given key. */
     public JsonObject putNull(String key) {
         return put(key, new JsonValue(null));
+    }
+
+    /**
+     * Inserts a field at the front of the iteration order in O(1).
+     * Backed by the JDK 21 {@link LinkedHashMap#putFirst} operation.
+     */
+    public JsonObject putFirst(String key, JsonNode node) {
+        data.putFirst(Objects.requireNonNull(key, "key"), node);
+        return this;
+    }
+
+    /**
+     * Moves or inserts a field at the end of the iteration order in O(1).
+     * Backed by the JDK 21 {@link LinkedHashMap#putLast} operation.
+     */
+    public JsonObject putLast(String key, JsonNode node) {
+        data.putLast(Objects.requireNonNull(key, "key"), node);
+        return this;
     }
 
     /**
@@ -240,6 +258,14 @@ public final class JsonObject implements JsonNode {
     /** Returns an unmodifiable view of the internal field map. */
     public Map<String, JsonNode> fields() {
         return Collections.unmodifiableMap(data);
+    }
+
+    /**
+     * Returns an unmodifiable <b>sequenced</b> view of the field map.
+     * Enables allocation-free reverse iteration via {@code fieldsSequenced().reversed()}.
+     */
+    public SequencedMap<String, JsonNode> fieldsSequenced() {
+        return Collections.unmodifiableSequencedMap(data);
     }
 
     //
@@ -379,7 +405,7 @@ public final class JsonObject implements JsonNode {
         for (var entry : data.entrySet()) {
             if (!first)
                 sb.append(',');
-            sb.append('"').append(escapeString(entry.getKey())).append("\":");
+            sb.append('"').append(JsonEscape.escape(entry.getKey())).append("\":");
             sb.append(entry.getValue());
             first = false;
         }
@@ -406,7 +432,7 @@ public final class JsonObject implements JsonNode {
         for (var e : data.entrySet()) {
             if (!first)
                 sb.append(",\n");
-            sb.append(pad).append('"').append(escapeString(e.getKey())).append("\": ");
+            sb.append(pad).append('"').append(JsonEscape.escape(e.getKey())).append("\": ");
             if (e.getValue() instanceof JsonObject o)
                 sb.append(o.toPrettyInternal(indent, depth + 1));
             else if (e.getValue() instanceof JsonArray a)
@@ -435,11 +461,6 @@ public final class JsonObject implements JsonNode {
     public JsonObject filter(java.util.function.Predicate<Map.Entry<String, JsonNode>> predicate) {
         data.entrySet().removeIf(e -> !predicate.test(e));
         return this;
-    }
-
-    private static String escapeString(String s) {
-        return s.replace("\\", "\\\\").replace("\"", "\\\"")
-                .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
     }
 
     @Override

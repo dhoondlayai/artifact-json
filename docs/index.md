@@ -1,63 +1,119 @@
----
-layout: home
+# artifact-json
 
-# SEO Page Overrides
-title: "artifact-json | World's Fastest JSON Library for Java 21+"
-titleTemplate: false
-description: "The ultimate high-performance, zero-dependency JSON framework for Java 21+. Built for raw speed with SQL querying, universal conversion, and zero-cost proxy mapping."
+**A zero-dependency JSON library for Java 25.**
 
-# Social/Search Meta
-head:
-  - - meta
-    - name: "description"
-      content: "Stop using heavy JSON libraries. artifact-json is a zero-dependency Java 21+ JSON utility offering SQL-like queries, 8-format conversion, and ultra-fast parsing with non-blocking NIO."
-  - - meta
-    - name: "keywords"
-      content: "Java JSON library, Java 21, Fast JSON, Zero Dependency, JsonQuery, SQL JSON, Jackson Alternative"
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.dhoondlayai/artifact-json.svg?label=Maven%20Central)](https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22)
+[![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://www.oracle.com/java/technologies/downloads/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-hero:
-  name: "artifact-json"
-  text: "High-Performance JSON for Java 21+"
-  tagline: "Zero dependencies. Full RFC 8259. Faster than Jackson. SQL-like query engine. 8-format converter."
-  image:
-    src: /logo.png
-    alt: artifact-json logo
-  actions:
-    - theme: brand
-      text: Get Started →
-      link: /guide/getting-started
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/dhoondlay/artifact-json
+artifact-json is a complete JSON toolkit in a single jar: a fast parser, a mutable
+sealed model, streaming and NDJSON readers, deterministic serialization,
+RFC 6901/6902/7386 support, deep search and editing, a reactive `Flow` bridge, a
+SQL-like query engine, and native format conversion.
 
-features:
-  - icon: ⚡
-    title: Zero-Dependency Parser
-    details: Full RFC 8259 JSON parser with unicode escapes, scientific notation, and line/column error reporting. No Jackson, no Gson, zero bloat.
+It has **no third-party runtime dependencies**: no external JSON binding library
+and no transitive artifacts in the dependency graph.
 
-  - icon: 🔍
-    title: SQL-Like JsonQuery Engine
-    details: 15+ WHERE operators, ORDER BY, LIMIT, and aggregations (SUM, AVG) — execute SQL-like queries directly on live JSON trees.
+## Why artifact-json
 
-  - icon: 🌊
-    title: Stream API First
-    details: Optimized for the modern JVM. Process millions of records with constant memory using non-blocking JsonStreamReader and parallel streams.
+| Area | What you get |
+| :--- | :--- |
+| Runtime | A single jar with no transitive dependencies |
+| Java version | Built for Java 25 and modern JVM data structures |
+| Parsing | `String`, `byte[]`, `ByteBuffer`, `InputStream`, and `Reader` entry points |
+| Streaming | Bounded-memory array streaming and virtual-thread NDJSON processing |
+| Model | Sealed `JsonNode` hierarchy with pattern matching and typed access |
+| Standards | RFC 8259 parsing, RFC 6901 pointers, RFC 6902 patch, RFC 7386 merge patch |
+| Search | Iterative deep search with RFC 6901 paths for every match |
+| Editing | Create missing containers and set values at any depth in one call |
+| Reactive | `java.util.concurrent.Flow` publishers, map, filter, collect, and writers |
+| Queries | SQL-like select, where, order, limit, join, and aggregation |
+| Conversion | JSON, CSV, XML, YAML, Properties, Markdown, and HTML tables |
 
-  - icon: 🔄
-    title: 8-Format Universal Converter
-    details: JSON ↔ CSV, XML, YAML, Properties, Markdown, and HTML Table. One library to rule all your data transformations.
+## Quick start
 
-  - icon: 🛡️
-    title: Enterprise Security & Masking
-    details: Native PII masking, RFC 6902 patch generation, and deep merge. Built for high-security, high-throughput enterprise gateways.
+```java
+import io.github.dhoondlayai.artifact.json.extensions.JsonEdit;
+import io.github.dhoondlayai.artifact.json.extensions.JsonPointer;
+import io.github.dhoondlayai.artifact.json.model.JsonNode;
+import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
+import io.github.dhoondlayai.artifact.json.streaming.JsonWriter;
 
-  - icon: 🚀
-    title: Dynamic Proxy Mapping
-    details: Bind any JsonObject to a typed Java interface at runtime with zero reflection and zero deserialization overhead.
----
+JsonNode root = FastJsonEngine.parse("""
+        {
+          "user": {
+            "name": "Ada",
+            "roles": ["admin"]
+          }
+        }
+        """);
 
-<div align="center">
-  <br/>
-  <h2>Why Choose artifact-json?</h2>
-  <p>Built for the 2026+ Java ecosystem, <strong>artifact-json</strong> leverages modern JVM features like <em>Sealed Interfaces</em>, <em>MethodHandles</em>, and <em>SIMD-friendly loops</em> to deliver performance that legacy libraries cannot match.</p>
-</div>
+String name = root.get("user").get("name").asText();
+
+String city = JsonPointer
+        .resolveOptional(root, "/user/address/city")
+        .map(JsonNode::asText)
+        .orElse("unknown");
+
+JsonEdit.set(root, "/user/address/city", "London");
+JsonEdit.append(root, "/user/roles", "engineer");
+
+String canonical = JsonWriter.toCanonicalString(root);
+```
+
+The same operations work without a schema, generated classes, or reflection.
+
+## Install
+
+Maven:
+
+```xml
+<dependency>
+    <groupId>io.github.dhoondlayai</groupId>
+    <artifactId>artifact-json</artifactId>
+    <version>2.1.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'io.github.dhoondlayai:artifact-json:2.1.0'
+```
+
+Java 25 or newer is required. The library has no runtime dependencies.
+
+## Documentation map
+
+- [Installation and quick start](getting-started.md)
+- [Core model](core-model.md)
+- [Parsing and options](parsing.md)
+- [Streaming arrays](streaming.md)
+- [NDJSON](ndjson.md)
+- [Serialization](serialization.md)
+- [Deep search](search.md)
+- [Deep editing](editing.md)
+- [JSON Pointer and Patch](pointer-patch.md)
+- [Reactive streams](reactive.md)
+- [SQL-like queries](query.md)
+- [Format conversion](conversion.md)
+- [Security and masking](security.md)
+- [Data binding and proxies](data-binding.md)
+- [Benchmarks](benchmarks.md)
+- [Contributing](contributing.md)
+
+## Design principles
+
+1. **In-house code.** Parsing, serialization, search, editing, patching, and
+   streaming are implemented in this repository. There is no runtime delegation
+   to another JSON library.
+2. **Predictable behavior.** RFC-based addressing and patching, deterministic
+   canonical output, and explicit exceptions for invalid paths and types.
+3. **Modern JVM.** Sealed types, pattern matching, sequenced collections, and
+   virtual threads are used where they improve correctness or throughput.
+4. **Bounded resources.** Parse limits, streaming readers, and backpressure-aware
+   reactive publishers make large inputs manageable.
+
+## License
+
+Apache License 2.0. See [LICENSE](https://github.com/dhoondlayai/artifact-json/blob/main/LICENSE).

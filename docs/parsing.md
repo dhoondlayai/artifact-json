@@ -4,8 +4,7 @@ description: Parse JSON with FastJsonEngine, configure ParseOptions safety limit
 
 # Parsing and options
 
-`FastJsonEngine` is the byte-oriented parser. It accepts the same document in
-several forms and applies optional safety limits.
+`FastJsonEngine` is the byte-oriented parser. It accepts the same document in several forms and applies optional safety limits.
 
 ## Entry points
 
@@ -23,9 +22,7 @@ Every overload has a variant that accepts `ParseOptions`:
 JsonNode root = FastJsonEngine.parse(inputStream, options);
 ```
 
-`parse(InputStream)` and `parse(Reader)` read the entire stream into memory.
-They do not close the caller's stream. For large inputs, use
-[streaming arrays](streaming.md) instead.
+> **Note:** `parse(InputStream)` and `parse(Reader)` read the entire stream into memory. They do not close the caller's stream. For large inputs, use [streaming arrays](streaming.md) instead.
 
 ## ParseOptions
 
@@ -52,8 +49,7 @@ Use `ParseOptions.unlimited()` when limits are managed elsewhere.
 
 ## Lossless numbers
 
-By default, decimal numbers are parsed as `double` for speed. Enable lossless
-mode when exact decimal precision matters:
+By default, decimal numbers are parsed as `double` for speed. Enable lossless mode when exact decimal precision matters:
 
 ```java
 ParseOptions lossless = ParseOptions.defaults().withLosslessNumbers(true);
@@ -62,18 +58,14 @@ JsonNode value = FastJsonEngine.parse("12345678901234567890.123", lossless);
 BigDecimal exact = value.asBigDecimal();
 ```
 
-Serialization of `BigDecimal` values preserves the decimal representation unless
-canonical output is requested, which strips trailing zeros.
+Serialization of `BigDecimal` values preserves the decimal representation unless canonical output is requested, which strips trailing zeros.
 
 ## Safety limits
 
 !!! warning "Always set limits for untrusted input"
-    When parsing payloads from untrusted sources, always set `maxDepth`,
-    `maxDocumentSize`, and `maxStringLength`. Unbounded parsing can exhaust
-    memory or the stack. See [Security and masking](security.md).
+    When parsing payloads from untrusted sources, always set `maxDepth`, `maxDocumentSize`, and `maxStringLength`. Unbounded parsing can exhaust memory or the stack. See [Security and masking](security.md).
 
-Limits are enforced during parsing and throw `JsonParseException` before the
-document can consume unbounded resources:
+Limits are enforced during parsing and throw `JsonParseException` before the document can consume unbounded resources:
 
 ```java
 byte[] body = "{\"a\":1}".getBytes(StandardCharsets.UTF_8);
@@ -93,13 +85,11 @@ Syntax errors include a line and column:
 [line 1, col 8] Expected ':' after object field name
 ```
 
-Invalid UTF-8, trailing commas, unterminated strings, and unexpected trailing
-content are rejected.
+Invalid UTF-8, trailing commas, unterminated strings, and unexpected trailing content are rejected.
 
 ## UTF-8 and BOM
 
-The byte parser decodes UTF-8 and accepts a leading UTF-8 byte order mark. The
-`String` and `Reader` entry points operate on already-decoded text.
+The byte parser decodes UTF-8 and accepts a leading UTF-8 byte order mark. The `String` and `Reader` entry points operate on already-decoded text.
 
 ## Related pages
 

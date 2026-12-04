@@ -4,9 +4,7 @@ description: Stream large JSON arrays in bounded memory with JsonStreamReader, a
 
 # Streaming arrays
 
-Large JSON arrays do not need to be loaded into a tree. `JsonStreamReader`
-parses one array element at a time and hands it to a consumer, keeping memory
-proportional to the largest single element rather than the whole document.
+Large JSON arrays do not need to be loaded into a tree. `JsonStreamReader` parses one array element at a time and hands it to a consumer, keeping memory proportional to the largest single element rather than the whole document.
 
 ## Read an array incrementally
 
@@ -16,22 +14,15 @@ import io.github.dhoondlayai.artifact.json.streaming.JsonStreamReader;
 import io.github.dhoondlayai.artifact.json.streaming.ParseOptions;
 
 try (var reader = new JsonStreamReader(inputStream, ParseOptions.DEFAULT)) {
-    reader.streamArray(new Consumer<JsonNode>() {
-        @Override
-        public void accept(JsonNode element) {
-            process(element);
-        }
-    });
+    reader.streamArray(element -> process(element));
 }
 ```
 
-The reader expects a root-level array. It rejects trailing commas, missing
-commas, and unexpected content after the closing bracket.
+The reader expects a root-level array. It rejects trailing commas, missing commas, and unexpected content after the closing bracket.
 
 ### Filter while streaming
 
-`streamFilteredArray` reads every element but forwards only objects whose field
-matches a value. This avoids materializing a filtered copy of the array.
+`streamFilteredArray` reads every element but forwards only objects whose field matches a value. This avoids materializing a filtered copy of the array.
 
 ```java
 try (var reader = new JsonStreamReader(inputStream)) {
@@ -49,13 +40,11 @@ try (var reader = new JsonStreamReader(inputStream)) {
 }
 ```
 
-For higher throughput and virtual-thread parallelism, use
-[`JsonLines.readParallel`](ndjson.md).
+For higher throughput and virtual-thread parallelism, use [`JsonLines.readParallel`](ndjson.md).
 
 ### Read the whole document
 
-`readFull()` loads the remaining stream as a tree. Use it only when the document
-fits comfortably in memory.
+`readFull()` loads the remaining stream as a tree. Use it only when the document fits comfortably in memory.
 
 ```java
 try (var reader = new JsonStreamReader(inputStream)) {
@@ -65,8 +54,7 @@ try (var reader = new JsonStreamReader(inputStream)) {
 
 ## Stream output
 
-`JsonStreamWriter` is an event-based writer. It writes tokens directly to an
-`OutputStream` or `Writer` and never builds a `JsonNode` tree.
+`JsonStreamWriter` is an event-based writer. It writes tokens directly to an `OutputStream` or `Writer` and never builds a `JsonNode` tree.
 
 ```java
 import io.github.dhoondlayai.artifact.json.streaming.JsonStreamWriter;
@@ -98,8 +86,7 @@ writer.beginObject()
         .endObject();
 ```
 
-Use `writeNode(node)` to embed an existing tree and `rawField(key, json)` only
-when the raw text is already valid JSON and trusted.
+> **Note:** Use `writeNode(node)` to embed an existing tree and `rawField(key, json)` only when the raw text is already valid JSON and trusted.
 
 ## Low-level interfaces
 
@@ -107,19 +94,16 @@ The streaming package also exposes:
 
 - `JsonParser`, a tokenizer interface for pull-based parsing.
 - `JsonNodeVisitor<R>`, a visitor for object, array, and value nodes.
-- `StreamingProcessor`, an NIO-oriented interface for `ReadableByteChannel` and
-  `ByteBuffer` pipelines.
+- `StreamingProcessor`, an NIO-oriented interface for `ReadableByteChannel` and `ByteBuffer` pipelines.
 
-These interfaces are useful when integrating artifact-json with an existing
-pipeline. Most applications should use `JsonStreamReader` or `JsonLines`.
+These interfaces are useful when integrating artifact-json with an existing pipeline. Most applications should use `JsonStreamReader` or `JsonLines`.
 
 ## Memory and ownership
 
 - `JsonStreamReader.close()` closes the underlying stream or reader.
 - `JsonLines.read` and `JsonLines.readParallel` also close the input.
 - `JsonStreamWriter.close()` flushes and closes the underlying output.
-- Parsed elements are independent trees. They can be retained, transformed, or
-  discarded without affecting the reader.
+- Parsed elements are independent trees. They can be retained, transformed, or discarded without affecting the reader.
 
 ## Related pages
 

@@ -7,19 +7,15 @@
 
 **A zero-dependency JSON library for Java 25.**
 
-artifact-json is a complete JSON toolkit in a single jar: a fast parser, a mutable
-sealed model, streaming and NDJSON readers, deterministic serialization, RFC
-6901/6902/7386 support, deep search and editing, a reactive `Flow` bridge, a
-SQL-like query engine, and native format conversion.
+artifact-json is a complete JSON toolkit in a single JAR: a fast parser, a mutable sealed model, streaming and NDJSON readers, deterministic serialization, RFC 6901/6902/7386 support, deep search and editing, a reactive `Flow` bridge, a SQL-like query engine, and native format conversion.
 
-It has no third-party runtime dependencies: no external JSON binding library and
-no transitive artifacts in the dependency graph.
+It has no third-party runtime dependencies: no external JSON binding library and no transitive artifacts in the dependency graph.
 
 ## Why artifact-json
 
 | Area | What you get |
 | :--- | :--- |
-| Runtime | One jar with no transitive runtime dependencies |
+| Runtime | One JAR with no transitive runtime dependencies |
 | Java version | Built for Java 25 and modern JVM data structures |
 | Parsing | `String`, `byte[]`, `ByteBuffer`, `InputStream`, and `Reader` entry points |
 | Streaming | Bounded-memory array streaming and virtual-thread NDJSON processing |
@@ -34,7 +30,7 @@ no transitive artifacts in the dependency graph.
 
 ## Install
 
-Maven:
+### Maven
 
 ```xml
 <dependency>
@@ -44,13 +40,13 @@ Maven:
 </dependency>
 ```
 
-Gradle:
+### Gradle
 
 ```groovy
 implementation 'io.github.dhoondlayai:artifact-json:2.1.2'
 ```
 
-Java 25 or newer is required. The library has no runtime dependencies.
+> **Requirements:** Java 25 or newer. The library has no runtime dependencies.
 
 ## Quick start
 
@@ -61,6 +57,7 @@ import io.github.dhoondlayai.artifact.json.model.JsonNode;
 import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
 import io.github.dhoondlayai.artifact.json.streaming.JsonWriter;
 
+// Parse JSON from a text block
 JsonNode root = FastJsonEngine.parse("""
         {
           "user": {
@@ -70,16 +67,20 @@ JsonNode root = FastJsonEngine.parse("""
         }
         """);
 
+// Read values with safe navigation
 String name = root.get("user").get("name").asText();
 
+// Resolve optional paths using JSON Pointer (RFC 6901)
 String city = JsonPointer
         .resolveOptional(root, "/user/address/city")
         .map(JsonNode::asText)
         .orElse("unknown");
 
+// Edit at any depth — creates missing containers automatically
 JsonEdit.set(root, "/user/address/city", "London");
 JsonEdit.append(root, "/user/roles", "engineer");
 
+// Serialize with canonical (deterministic) output
 String canonical = JsonWriter.toCanonicalString(root);
 ```
 
@@ -100,8 +101,7 @@ ParseOptions options = ParseOptions.DEFAULT
 JsonNode root = FastJsonEngine.parse(bytes, options);
 ```
 
-Parse limits reject deeply nested or oversized documents. Lossless mode parses
-decimals as `BigDecimal` for exact financial values.
+Parse limits reject deeply nested or oversized documents. Lossless mode parses decimals as `BigDecimal` for exact financial values.
 
 ### Stream large arrays
 
@@ -137,8 +137,7 @@ for (JsonMatch match : JsonSearch.byKey(root, "status")) {
 }
 ```
 
-Search returns live nodes and RFC 6901 paths. Editing creates missing intermediate
-objects and arrays.
+Search returns live nodes and RFC 6901 paths. Editing creates missing intermediate objects and arrays.
 
 ### Apply pointers and patches
 
@@ -168,8 +167,7 @@ JsonArray result = JsonQuery.from(orders)
         .execute();
 ```
 
-Terminal aggregation methods include `count`, `sum`, `avg`, `min`, `max`,
-`groupBy`, and `findFirst`.
+Terminal aggregation methods include `count`, `sum`, `avg`, `min`, `max`, `groupBy`, and `findFirst`.
 
 ### Reactive streams
 
@@ -184,8 +182,7 @@ List<JsonNode> active = JsonFlow
         .join();
 ```
 
-`JsonFlow` publishes through the JDK `Flow` API with virtual-thread producers and
-backpressure. No Reactor or RxJava dependency is required.
+`JsonFlow` publishes through the JDK `Flow` API with virtual-thread producers and backpressure. No Reactor or RxJava dependency is required.
 
 ### Serialize deterministically
 
@@ -195,9 +192,7 @@ String pretty = JsonWriter.toPrettyString(root, 2);
 String canonical = JsonWriter.toCanonicalString(root);
 ```
 
-Canonical output sorts object keys and normalizes numbers for stable equality,
-cache keys, content hashes, and signatures. It is an in-house deterministic form,
-not a claim of full RFC 8785 coverage for every JavaScript number edge case.
+Canonical output sorts object keys and normalizes numbers for stable equality, cache keys, content hashes, and signatures. It is an in-house deterministic form, not a claim of full RFC 8785 coverage for every JavaScript number edge case.
 
 ### Convert formats
 
@@ -225,8 +220,7 @@ JsonNode safe = new JsonMasker("****")
         .mask(root);
 ```
 
-Redaction walks the whole tree and returns a new document. The original remains
-unchanged.
+Redaction walks the whole tree and returns a new document. The original remains unchanged.
 
 ### Bind Java objects
 
@@ -238,14 +232,11 @@ JsonNode json = mapper.serialize(order);
 Order restored = mapper.deserialize(json, Order.class);
 ```
 
-Annotations cover property names, aliases, ignore rules, naming strategies,
-inclusion rules, defaults, required fields, validation, virtual fields, unwrapped
-objects, PII masking, and custom type adapters.
+Annotations cover property names, aliases, ignore rules, naming strategies, inclusion rules, defaults, required fields, validation, virtual fields, unwrapped objects, PII masking, and custom type adapters.
 
 ## Documentation
 
-Full documentation, guides, and API examples are published at
-**https://dhoondlayai.github.io/artifact-json/**.
+Full documentation, guides, and API examples are published at **https://dhoondlayai.github.io/artifact-json/**.
 
 Key pages:
 
@@ -268,21 +259,21 @@ Key pages:
 
 ## Build from source
 
-Windows:
+### Windows
 
 ```powershell
 .\mvnw.cmd -B test
 .\mvnw.cmd -B package
 ```
 
-Linux and macOS:
+### Linux and macOS
 
 ```bash
 ./mvnw -B test
 ./mvnw -B package
 ```
 
-Build the documentation:
+### Build the documentation
 
 ```bash
 python -m pip install -r requirements-docs.txt
@@ -292,8 +283,7 @@ python -m mkdocs serve
 
 ## Benchmarks
 
-In-house measurements on an Intel Core i5-12400 with Oracle JDK 25.0.4 and a
-3.22 MiB payload of 20,000 records:
+In-house measurements on an Intel Core i5-12400 with Oracle JDK 25.0.4 and a 3.22 MiB payload of 20,000 records:
 
 | Operation | Throughput | Bandwidth |
 | :--- | ---: | ---: |
@@ -302,23 +292,18 @@ In-house measurements on an Intel Core i5-12400 with Oracle JDK 25.0.4 and a
 | Serialize with `JsonWriter` | 82 ops/s | 264.0 MiB/s |
 | Serialize with `toString()` | 66 ops/s | 213.6 MiB/s |
 
-These numbers are a regression signal and vary by hardware, JDK, payload shape,
-and system load. The dependency-free benchmark harness is in the jar; see
-[Benchmarks](docs/benchmarks.md) for the full method and additional payload
-sizes.
+These numbers are a regression signal and vary by hardware, JDK, payload shape, and system load. The dependency-free benchmark harness is in the JAR; see [Benchmarks](docs/benchmarks.md) for the full method and additional payload sizes.
 
 ## Compatibility
 
 - Java 25 or newer.
 - No third-party runtime dependencies.
-- The model uses sealed types, records, sequenced collections, and virtual
-  threads where they improve correctness or throughput.
+- The model uses sealed types, records, sequenced collections, and virtual threads where they improve correctness or throughput.
 - The library does not require modules, annotation processors, or generated code.
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the build,
-test, documentation, benchmark, and pull request workflow.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test, documentation, benchmark, and pull request workflow.
 
 For security issues, follow [SECURITY.md](SECURITY.md) and report privately.
 

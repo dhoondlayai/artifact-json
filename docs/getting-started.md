@@ -6,14 +6,14 @@ description: Install artifact-json and get started with parsing, modifying, seri
 
 ## Requirements
 
-- Java 25 or newer.
+- **Java 25 or newer.**
 - Maven 3.9+ or Gradle 8+ for building from source.
 
 artifact-json has no runtime dependencies. The only test dependency is JUnit 5.
 
 ## Install
 
-Maven:
+### Maven
 
 ```xml
 <dependency>
@@ -23,7 +23,7 @@ Maven:
 </dependency>
 ```
 
-Gradle:
+### Gradle
 
 ```groovy
 implementation 'io.github.dhoondlayai:artifact-json:2.1.2'
@@ -36,6 +36,7 @@ import io.github.dhoondlayai.artifact.json.model.JsonNode;
 import io.github.dhoondlayai.artifact.json.model.JsonObject;
 import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
 
+// Parse JSON from a text block
 JsonNode root = FastJsonEngine.parse("""
         {
           "company": "Dhoondlay",
@@ -44,14 +45,13 @@ JsonNode root = FastJsonEngine.parse("""
         }
         """);
 
+// Safe navigation with typed accessors
 JsonObject object = root.asObject();
 String company = object.getString("company").orElse("unknown");
 int userCount = object.getArray("users").orElseThrow().size();
 ```
 
-`asObject()` and `asArray()` throw a descriptive `JsonTypeException` when the
-node has a different type. Use `isObject()` and `isArray()` when the type is not
-known in advance.
+> **Note:** `asObject()` and `asArray()` throw a descriptive `JsonTypeException` when the node has a different type. Use `isObject()` and `isArray()` when the type is not known in advance.
 
 ## Modify
 
@@ -59,13 +59,15 @@ known in advance.
 import io.github.dhoondlayai.artifact.json.extensions.JsonEdit;
 import io.github.dhoondlayai.artifact.json.model.JsonValue;
 
+// Add a field at the root
 root.asObject().put("version", new JsonValue(2.1));
+
+// Edit at any depth — creates missing intermediate objects and arrays
 JsonEdit.set(root, "/metadata/deployed/region", "eu-west-1");
 JsonEdit.append(root, "/users", "Barbara");
 ```
 
-`JsonEdit` creates missing intermediate objects and arrays. See
-[Deep editing](editing.md) for the full API.
+> **Tip:** `JsonEdit` creates missing intermediate objects and arrays. See [Deep editing](editing.md) for the full API.
 
 ## Serialize
 
@@ -77,14 +79,12 @@ String pretty = JsonWriter.toPrettyString(root, 2);
 String canonical = JsonWriter.toCanonicalString(root);
 ```
 
-Use `JsonWriter.write(root, outputStream)` to write directly to a stream without
-building an intermediate string.
+> **Note:** Use `JsonWriter.write(root, outputStream)` to write directly to a stream without building an intermediate string.
 
 ## Stream an array
 
 !!! note "Use streaming for large arrays"
-    `JsonStreamReader` keeps memory proportional to one element rather than the
-    whole document. Use it instead of `FastJsonEngine.parse` for large inputs.
+    `JsonStreamReader` keeps memory proportional to one element rather than the whole document. Use it instead of `FastJsonEngine.parse` for large inputs.
 
 ```java
 import io.github.dhoondlayai.artifact.json.streaming.JsonStreamReader;
@@ -95,8 +95,7 @@ try (var reader = new JsonStreamReader(inputStream, ParseOptions.DEFAULT)) {
 }
 ```
 
-See [Streaming arrays](streaming.md) and [NDJSON](ndjson.md) for large-data
-processing.
+See [Streaming arrays](streaming.md) and [NDJSON](ndjson.md) for large-data processing.
 
 ## Reactive processing
 
@@ -116,17 +115,16 @@ See [Reactive streams](reactive.md) for map, filter, collect, and writers.
 ## Build from source
 
 !!! tip "Java 25 required"
-    artifact-json is built for Java 25 and uses sealed types, records, sequenced
-    collections, and virtual threads. Older JDKs are not supported.
+    artifact-json is built for Java 25 and uses sealed types, records, sequenced collections, and virtual threads. Older JDKs are not supported.
 
-Windows:
+### Windows
 
 ```powershell
 .\mvnw.cmd -B test
 .\mvnw.cmd -B package
 ```
 
-Linux and macOS:
+### Linux and macOS
 
 ```bash
 ./mvnw -B test

@@ -13,23 +13,25 @@ JsonNode (sealed)
   JsonValue    string, number, boolean, or null
 ```
 
-All node types implement `JsonNode`. The model is mutable for objects and arrays
-and immutable for scalar values.
+All node types implement `JsonNode`. The model is mutable for objects and arrays and immutable for scalar values.
 
 ## JsonNode
 
-`JsonNode` provides type checks, safe casts, scalar extraction, child access,
-path lookup, and structural equality.
+`JsonNode` provides type checks, safe casts, scalar extraction, child access, path lookup, and structural equality.
 
 ```java
 JsonNode node = FastJsonEngine.parse("{\"name\":\"Ada\",\"age\":36}");
 
+// Type checks
 node.isObject();                 // true
 node.isArray();                  // false
 node.isValue();                  // false
 node.isNull();                   // false
 
+// Safe casts
 JsonObject object = node.asObject();
+
+// Scalar extraction with defaults
 String name = node.get("name").asText();
 int age = node.get("age").asInt(0);
 ```
@@ -68,8 +70,7 @@ JsonNode first = node.get(0);         // arrays
 
 ### Pattern matching
 
-Because the hierarchy is sealed, `switch` pattern matching is exhaustive without
-a default branch:
+Because the hierarchy is sealed, `switch` pattern matching is exhaustive without a default branch:
 
 ```java
 String describe(JsonNode node) {
@@ -83,8 +84,7 @@ String describe(JsonNode node) {
 
 ## JsonObject
 
-`JsonObject` is backed by a `LinkedHashMap`, so field lookup is O(1) and
-insertion order is preserved.
+`JsonObject` is backed by a `LinkedHashMap`, so field lookup is O(1) and insertion order is preserved.
 
 ```java
 JsonObject user = new JsonObject()
@@ -192,8 +192,7 @@ OptionalDouble maximum = orders.max("total");
 
 ## JsonValue
 
-`JsonValue` is a record wrapping one of `String`, `Number`, `Boolean`, or `null`.
-Other types are rejected with `IllegalArgumentException`.
+`JsonValue` is a record wrapping one of `String`, `Number`, `Boolean`, or `null`. Other types are rejected with `IllegalArgumentException`.
 
 ```java
 JsonValue text = new JsonValue("hello");
@@ -227,13 +226,8 @@ JsonObject copy = object.deepCopy();
 JsonArray copyArray = array.deepCopy();
 ```
 
-`JsonValue` uses record equality. `JsonObject` and `JsonArray` compare their
-children structurally.
+`JsonValue` uses record equality. `JsonObject` and `JsonArray` compare their children structurally.
 
 ## Threading
 
-`JsonValue` is immutable and safe to share. `JsonObject` and `JsonArray` are
-mutable and are not synchronized. Do not mutate a shared tree from multiple
-threads without external coordination. For parallel record processing, use
-[NDJSON parallel reads](ndjson.md), which give each virtual thread its own parsed
-record.
+`JsonValue` is immutable and safe to share. `JsonObject` and `JsonArray` are mutable and are not synchronized. Do not mutate a shared tree from multiple threads without external coordination. For parallel record processing, use [NDJSON parallel reads](ndjson.md), which give each virtual thread its own parsed record.

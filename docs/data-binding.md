@@ -23,12 +23,9 @@ JsonNode json = mapper.serialize(order);
 Order restored = mapper.deserialize(json, Order.class);
 ```
 
-Serialization handles primitives, strings, collections, maps, arrays, nested
-objects, superclass fields, and any registered `TypeAdapter`.
+Serialization handles primitives, strings, collections, maps, arrays, nested objects, superclass fields, and any registered `TypeAdapter`.
 
-Deserialization requires a public no-arg constructor. Numeric and boolean fields
-are coerced from JSON values. A `null` JSON value becomes a Java `null` for
-reference types.
+Deserialization requires a public no-arg constructor. Numeric and boolean fields are coerced from JSON values. A `null` JSON value becomes a Java `null` for reference types.
 
 ### Annotations
 
@@ -48,13 +45,11 @@ reference types.
 | `@PII(mask, value)` | Replaced by the mask | Not read from input |
 | `@JsonValidate(...)` | No effect | Validates after mapping |
 
-Naming strategies are `CAMEL_CASE`, `SNAKE_CASE`, `KEBAB_CASE`, and
-`PASCAL_CASE`.
+Naming strategies are `CAMEL_CASE`, `SNAKE_CASE`, `KEBAB_CASE`, and `PASCAL_CASE`.
 
-`@JsonInclude` supports `ALWAYS`, `NON_NULL`, `NON_EMPTY`, and `NON_DEFAULT`. A
-field-level annotation overrides the class-level annotation.
-`@JsonValidate` supports a required check, a regex for strings, and a numeric
-minimum and maximum.
+`@JsonInclude` supports `ALWAYS`, `NON_NULL`, `NON_EMPTY`, and `NON_DEFAULT`. A field-level annotation overrides the class-level annotation.
+
+`@JsonValidate` supports a required check, a regex for strings, and a numeric minimum and maximum.
 
 ```java
 import io.github.dhoondlayai.artifact.json.annotation.*;
@@ -103,32 +98,25 @@ mapper.registerAdapter(LocalDate.class, new TypeAdapter<LocalDate>() {
 });
 ```
 
-Adapters are matched on the exact runtime class during serialization and the
-declared target class during deserialization.
+Adapters are matched on the exact runtime class during serialization and the declared target class during deserialization.
 
 ### Collections
 
-A `List` or `Set` serializes to a `JsonArray`. During deserialization, collection
-elements are produced as `Object` values because generic element types are not
-captured. Use an adapter or a typed DTO when element types must be preserved.
+A `List` or `Set` serializes to a `JsonArray`. During deserialization, collection elements are produced as `Object` values because generic element types are not captured. Use an adapter or a typed DTO when element types must be preserved.
 
 ### Diff
 
-`diff(source, target)` returns a `JsonObject` containing added and changed fields.
-An empty object means no differences. Removed fields are not represented, and
-arrays are treated as replaced values.
+`diff(source, target)` returns a `JsonObject` containing added and changed fields. An empty object means no differences. Removed fields are not represented, and arrays are treated as replaced values.
 
 ```java
 JsonNode changes = mapper.diff(before, after);
 ```
 
-For a standards-based change format, use
-[`JsonPatchGenerator`](pointer-patch.md).
+For a standards-based change format, use [`JsonPatchGenerator`](pointer-patch.md).
 
 ## FastObjectMapper
 
-`FastObjectMapper` serializes Java objects with `MethodHandle` field access. It
-does not deserialize.
+`FastObjectMapper` serializes Java objects with `MethodHandle` field access. It does not deserialize.
 
 ```java
 import io.github.dhoondlayai.artifact.json.databind.FastObjectMapper;
@@ -137,14 +125,11 @@ FastObjectMapper fast = new FastObjectMapper();
 JsonNode json = fast.serialize(order);
 ```
 
-It supports `@JsonProperty`, `@JsonIgnore`, and class-level `@JsonNaming`.
-Prefer it for write-only, high-volume paths where bidirectional mapping and the
-full annotation set are unnecessary.
+It supports `@JsonProperty`, `@JsonIgnore`, and class-level `@JsonNaming`. Prefer it for write-only, high-volume paths where bidirectional mapping and the full annotation set are unnecessary.
 
 ## JsonProxy
 
-`JsonProxy` creates a dynamic proxy over an interface. Getters read directly from
-the backing `JsonObject`; setters write directly to it. No POJO is created.
+`JsonProxy` creates a dynamic proxy over an interface. Getters read directly from the backing `JsonObject`; setters write directly to it. No POJO is created.
 
 ```java
 import io.github.dhoondlayai.artifact.json.proxy.JsonProxy;
@@ -170,20 +155,13 @@ profile.setName("Ada");
 userObject.getString("name");   // Optional[Ada]
 ```
 
-Nested interfaces are supported. When a getter returns an interface and the
-backing field is a `JsonObject`, the proxy creates a nested proxy over that
-object.
+Nested interfaces are supported. When a getter returns an interface and the backing field is a `JsonObject`, the proxy creates a nested proxy over that object.
 
-Property names come from the method name (`getName` to `name`, `isActive` to
-`active`) and can be overridden with `@JsonProperty` on the method.
+Property names come from the method name (`getName` to `name`, `isActive` to `active`) and can be overridden with `@JsonProperty` on the method.
 
-Supported scalar getter types are `String`, `int`/`Integer`, `double`/`Double`,
-and `boolean`/`Boolean`. Setters accept `String`, `Number`, `Boolean`, `null`, and
-another proxy. Collection properties and arbitrary methods are not supported;
-unsupported calls throw `UnsupportedOperationException`.
+Supported scalar getter types are `String`, `int`/`Integer`, `double`/`Double`, and `boolean`/`Boolean`. Setters accept `String`, `Number`, `Boolean`, `null`, and another proxy. Collection properties and arbitrary methods are not supported; unsupported calls throw `UnsupportedOperationException`.
 
-`JsonProxy` is best for configuration, read-heavy response views, and gradual
-migration away from generated DTOs.
+`JsonProxy` is best for configuration, read-heavy response views, and gradual migration away from generated DTOs.
 
 ## Choosing an approach
 

@@ -105,7 +105,7 @@ public final class JsonArray implements JsonNode, Iterable<JsonNode> {
 
     /** Appends a JSON null. */
     public JsonArray addNull() {
-        return add(new JsonValue(null));
+        return add(JsonValue.NULL);
     }
 
     /** Prepends a node in O(n) (array-backed list). */

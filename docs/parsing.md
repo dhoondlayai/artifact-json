@@ -34,6 +34,9 @@ JsonNode root = FastJsonEngine.parse(inputStream, options);
 | `maxStringLength` | `64 * 1024 * 1024` | Maximum decoded string length |
 | `maxDocumentSize` | `-1` | Maximum document size in bytes; `-1` means unlimited |
 | `losslessNumbers` | `false` | Parse decimals as `BigDecimal` |
+| `internKeys` | `false` | Intern repeated object keys to one shared instance |
+| `initialCapacity` | `16` | Pre-size parsed objects/arrays to avoid regrowth |
+| `parallelism` | CPU count | Worker count for `JsonLines.readParallel` |
 
 Build options with the fluent `with...` methods:
 
@@ -42,10 +45,36 @@ ParseOptions options = ParseOptions.DEFAULT
         .withMaxDepth(256)
         .withMaxStringLength(8 * 1024 * 1024)
         .withMaxDocumentSize(32L * 1024 * 1024)
-        .withLosslessNumbers(true);
+        .withLosslessNumbers(true)
+        .withInternKeys(true)
+        .withInitialCapacity(64);
 ```
 
+The original four-argument `new ParseOptions(maxDepth, maxStringLength, maxDocumentSize, losslessNumbers)` constructor is still supported and applies the default throughput settings.
+
 Use `ParseOptions.unlimited()` when limits are managed elsewhere.
+
+## Throughput options
+
+For large arrays of records (hundreds of thousands to millions of rows), two options cut allocation and GC pressure:
+
+- **`withInternKeys(true)`** — repeated keys such as `"id"`, `"name"`, or `"status"` are parsed once and shared across every row, so a million rows no longer allocate a million duplicate key strings. This also speeds up map lookups because the hash of each key is computed once.
+- **`withInitialCapacity(n)`** — pre-sizes each freshly parsed object and array so the backing `LinkedHashMap`/`ArrayList` grows once instead of ~log₂(n) times. Set it close to your typical field count per object.
+
+```java
+ParseOptions bulk = ParseOptions.DEFAULT
+        .withInternKeys(true)
+        .withInitialCapacity(32);
+
+JsonNode root = FastJsonEngine.parse(bytes, bulk);
+```
+
+## Parser internals
+
+`FastJsonEngine` is a single-pass, byte-oriented parser with no intermediate `String` for the document. Two techniques keep it fast:
+
+- **SWAR scanning** — string and whitespace scanning process eight bytes per machine word using `VarHandle` loads and branch-free bit tests, instead of one byte per iteration.
+- **Allocation-light values** — the JSON literals `true`, `false`, and `null` reuse shared immutable `JsonValue` instances, and decimal/integer scanning avoids `substring` and exceptions on the happy path.
 
 ## Lossless numbers
 

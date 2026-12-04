@@ -38,6 +38,15 @@ package io.github.dhoondlayai.artifact.json.model;
  */
 public record JsonValue(Object value) implements JsonNode {
 
+    /** Shared immutable {@code true} node — reused by the parser to avoid allocations. */
+    public static final JsonValue TRUE = new JsonValue(Boolean.TRUE);
+
+    /** Shared immutable {@code false} node — reused by the parser to avoid allocations. */
+    public static final JsonValue FALSE = new JsonValue(Boolean.FALSE);
+
+    /** Shared immutable JSON {@code null} node — reused by the parser to avoid allocations. */
+    public static final JsonValue NULL = new JsonValue(null);
+
     /**
      * Compact constructor that validates the type of the wrapped value.
      * Only {@code String}, {@code Number}, {@code Boolean}, and {@code null}

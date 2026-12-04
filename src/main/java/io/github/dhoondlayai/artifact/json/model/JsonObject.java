@@ -113,7 +113,7 @@ public final class JsonObject implements JsonNode {
 
     /** Puts a null JSON value for the given key. */
     public JsonObject putNull(String key) {
-        return put(key, new JsonValue(null));
+        return put(key, JsonValue.NULL);
     }
 
     /**

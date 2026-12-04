@@ -2,8 +2,12 @@ package io.github.dhoondlayai.artifact.json.bench;
 
 import io.github.dhoondlayai.artifact.json.model.JsonNode;
 import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
+import io.github.dhoondlayai.artifact.json.streaming.JsonStreamReader;
 import io.github.dhoondlayai.artifact.json.streaming.JsonWriter;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.function.LongSupplier;
 
@@ -53,6 +57,16 @@ public final class JsonBenchmark {
         JsonNode node = FastJsonEngine.parse(bytes);
         run("serialize (JsonWriter)", mb, () -> JsonWriter.toString(node).length());
         run("serialize (toString)", mb, () -> node.toString().length());
+
+        run("streamArray (StreamReader)", mb, () -> {
+            try (var reader = new JsonStreamReader(new ByteArrayInputStream(bytes))) {
+                long[] count = { 0 };
+                reader.streamArray(e -> count[0]++);
+                return count[0];
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
 
         System.out.printf("%n(checksum %d)%n", blackhole);
     }

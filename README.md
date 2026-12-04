@@ -18,7 +18,7 @@ It has no third-party runtime dependencies: no external JSON binding library and
 | Runtime | One JAR with no transitive runtime dependencies |
 | Java version | Built for Java 25 and modern JVM data structures |
 | Parsing | `String`, `byte[]`, `ByteBuffer`, `InputStream`, and `Reader` entry points |
-| Streaming | Bounded-memory array streaming and virtual-thread NDJSON processing |
+| Streaming | Byte-oriented, single-pass array streaming and virtual-thread NDJSON processing |
 | Model | Sealed `JsonNode` hierarchy with pattern matching and typed access |
 | Standards | RFC 8259 parsing, RFC 6901 pointers, RFC 6902 patch, RFC 7386 merge patch |
 | Search | Iterative deep search with RFC 6901 paths for every match |
@@ -291,6 +291,13 @@ In-house measurements on an Intel Core i5-12400 with Oracle JDK 25.0.4 and a 3.2
 | `parse(String)` | 95 ops/s | 305.2 MiB/s |
 | Serialize with `JsonWriter` | 82 ops/s | 264.0 MiB/s |
 | Serialize with `toString()` | 66 ops/s | 213.6 MiB/s |
+| `streamArray` (`JsonStreamReader`) | streaming | bounded memory |
+
+The parser is tuned for large, deeply nested inputs: SWAR scanning (eight bytes
+per word), single-pass byte-oriented streaming with no intermediate `String`,
+pre-sized collections, shared `true`/`false`/`null` singletons, and optional key
+interning via `ParseOptions.withInternKeys(true)`. Run the harness with a large
+record count (for example `1000000`) to measure these paths on your hardware.
 
 These numbers are a regression signal and vary by hardware, JDK, payload shape, and system load. The dependency-free benchmark harness is in the JAR; see [Benchmarks](docs/benchmarks.md) for the full method and additional payload sizes.
 

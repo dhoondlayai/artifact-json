@@ -4,9 +4,12 @@ import io.github.dhoondlayai.artifact.json.exception.JsonParseException;
 import io.github.dhoondlayai.artifact.json.model.*;
 
 import java.io.*;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -144,6 +147,15 @@ public final class FastJsonEngine {
         }
     }
 
+    /** Parses a single JSON value from a window of {@code src} without copying.
+     * Used by the streaming reader to parse one element directly from its buffer. */
+    static JsonNode parseRange(byte[] src, int off, int len, ParseOptions options) {
+        if (options == null)
+            options = ParseOptions.DEFAULT;
+        Parser p = new Parser(src, off, len, options);
+        return p.parseValue();
+    }
+
     private static String snippet(byte[] bytes, int pos) {
         int end = Math.min(pos + 20, bytes.length);
         return new String(bytes, pos, end - pos, StandardCharsets.UTF_8);
@@ -155,20 +167,47 @@ public final class FastJsonEngine {
 
     private static final class Parser {
 
+        //
+        // SWAR (SIMD-within-a-register) constants — 8 bytes processed per word.
+        //
+        private static final long HIGH = 0x8080808080808080L;
+        private static final long LOW = 0x0101010101010101L;
+        private static final VarHandle LONG_VIEW =
+                MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
+
+        /** Returns a mask whose high bit is set for every byte of {@code x} equal to {@code n}. */
+        private static long hasValue(long x, byte n) {
+            long y = x ^ (n * LOW);
+            return (y - LOW) & ~y & HIGH;
+        }
+
+        /** Returns a mask whose high bit is set for every byte of {@code x} strictly less than {@code n}. */
+        private static long hasLess(long x, int n) {
+            return (x - n * LOW) & ~x & HIGH;
+        }
+
         private final byte[] src;
         private final int len;
         private final ParseOptions opts;
+        private final java.util.HashMap<String, String> interned;
         private int pos = 0;
         private int line = 1;
         private int lineStart = 0;
         private int depth = 0;
 
         Parser(byte[] src, ParseOptions opts) {
+            this(src, 0, src.length, opts);
+        }
+
+        Parser(byte[] src, int off, int len, ParseOptions opts) {
             this.src = src;
-            this.len = src.length;
+            this.len = off + len;
             this.opts = opts;
-            // Skip a leading UTF-8 BOM if present.
-            if (len >= 3 && (src[0] & 0xFF) == 0xEF && (src[1] & 0xFF) == 0xBB && (src[2] & 0xFF) == 0xBF) {
+            this.pos = off;
+            this.lineStart = off;
+            this.interned = opts.internKeys() ? new java.util.HashMap<>() : null;
+            // Skip a leading UTF-8 BOM if present (only at the real document start).
+            if (off == 0 && this.len >= 3 && (src[0] & 0xFF) == 0xEF && (src[1] & 0xFF) == 0xBB && (src[2] & 0xFF) == 0xBF) {
                 pos = 3;
                 lineStart = 3;
             }
@@ -235,15 +274,15 @@ public final class FastJsonEngine {
                 case '"' -> new JsonValue(parseString());
                 case 't' -> {
                     consumeLiteral(TRUE);
-                    yield new JsonValue(Boolean.TRUE);
+                    yield JsonValue.TRUE;
                 }
                 case 'f' -> {
                     consumeLiteral(FALSE);
-                    yield new JsonValue(Boolean.FALSE);
+                    yield JsonValue.FALSE;
                 }
                 case 'n' -> {
                     consumeLiteral(NULL);
-                    yield new JsonValue(null);
+                    yield JsonValue.NULL;
                 }
                 default -> {
                     if (c == '-' || (c >= '0' && c <= '9'))
@@ -266,7 +305,7 @@ public final class FastJsonEngine {
         private JsonNode parseObject() {
             expect((byte) '{');
             enter();
-            JsonObject obj = new JsonObject();
+            JsonObject obj = new JsonObject(opts.initialCapacity());
             skipWhitespace();
             if (pos < len && src[pos] == '}') {
                 pos++;
@@ -280,6 +319,8 @@ public final class FastJsonEngine {
                 if (src[pos] != '"')
                     throw error("Expected string key but got '" + (char) (src[pos] & 0xFF) + "'");
                 String key = parseString();
+                if (interned != null)
+                    key = interned.computeIfAbsent(key, k -> k);
                 expect((byte) ':');
                 JsonNode value = parseValue();
                 obj.put(key, value);
@@ -302,7 +343,7 @@ public final class FastJsonEngine {
         private JsonNode parseArray() {
             expect((byte) '[');
             enter();
-            JsonArray arr = new JsonArray();
+            JsonArray arr = new JsonArray(opts.initialCapacity());
             skipWhitespace();
             if (pos < len && src[pos] == ']') {
                 pos++;
@@ -338,7 +379,36 @@ public final class FastJsonEngine {
             int p = pos;
             boolean ascii = true;
 
-            // Fast path: scan to the closing quote without escapes.
+            // Fast path: SWAR scan (8 bytes per word) to the closing quote, escape, or control char.
+            while (p + 8 <= n) {
+                long word = (long) LONG_VIEW.get(s, p);
+                long special = hasValue(word, (byte) '"')
+                        | hasValue(word, (byte) '\\')
+                        | hasLess(word, 0x20);
+                if (special != 0) {
+                    int off = Long.numberOfTrailingZeros(special) >> 3;
+                    byte b = s[p + off];
+                    if (b == '"') {
+                        int end = p + off;
+                        if (opts.maxStringLength() >= 0 && end - start > opts.maxStringLength())
+                            throw error("String exceeds maximum length of " + opts.maxStringLength());
+                        pos = end + 1;
+                        return ascii
+                                ? new String(s, start, end - start, StandardCharsets.ISO_8859_1)
+                                : new String(s, start, end - start, StandardCharsets.UTF_8);
+                    }
+                    if (b == '\\') {
+                        p += off;
+                        break;
+                    }
+                    throw error("Unescaped control character in string");
+                }
+                if ((word & HIGH) != 0)
+                    ascii = false;
+                p += 8;
+            }
+
+            // Tail: fewer than 8 bytes remain (or an escape was found) — scan byte by byte.
             while (p < n) {
                 byte b = s[p];
                 if (b == '"') {
@@ -391,6 +461,24 @@ public final class FastJsonEngine {
                 int segStart = pos;
                 int q = pos;
                 boolean segAscii = true;
+                while (q + 8 <= len) {
+                    long word = (long) LONG_VIEW.get(s, q);
+                    long special = hasValue(word, (byte) '"')
+                            | hasValue(word, (byte) '\\')
+                            | hasLess(word, 0x20);
+                    if (special != 0) {
+                        int off = Long.numberOfTrailingZeros(special) >> 3;
+                        byte b = s[q + off];
+                        if (b == '"' || b == '\\') {
+                            q += off;
+                            break;
+                        }
+                        throw error("Unescaped control character in string");
+                    }
+                    if ((word & HIGH) != 0)
+                        segAscii = false;
+                    q += 8;
+                }
                 while (q < len) {
                     byte b = s[q];
                     if (b == '"' || b == '\\')

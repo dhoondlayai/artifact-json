@@ -1,4 +1,28 @@
 ﻿/* Pygments One Dark tokens for artifact-json code blocks. */
+::selection {
+  background-color: #3a404d;
+  color: #e0e0e0;
+}
+::-moz-selection {
+  background-color: #3a404d;
+  color: #e0e0e0;
+}
+
+/* Badge styling - make shields.io badges wrap nicely */
+img[src*="shields.io"],
+img[src*="img.shields.io"] {
+  max-height: 20px;
+  vertical-align: middle;
+  display: inline-block;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
 .highlight .hll { background-color: #3a404d }
 .highlight { background: transparent; color: #ABB2BF }
 .highlight .c { color: #7F848E } /* Comment */

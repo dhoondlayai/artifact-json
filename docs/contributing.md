@@ -1,3 +1,7 @@
+---
+description: Contributing to artifact-json: build, test, documentation, benchmark, and pull request workflow.
+---
+
 # Contributing
 
 Contributions are welcome. The project is a zero-dependency JSON library for

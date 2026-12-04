@@ -1,0 +1,84 @@
+{% from "partials/icons.html" import icon %}
+<!doctype html>
+<html lang="{{ config.theme.locale|default('en') }}" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <title>{% if page and page.title and not page.is_homepage %}{{ page.title }} · {% endif %}{{ config.site_name }}</title>
+  {% set description = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
+  <meta name="description" content="{{ description }}">
+  {% if config.site_author %}<meta name="author" content="{{ config.site_author }}">{% endif %}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)">
+  {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
+  <link rel="icon" href="{{ config.theme.favicon|default('assets/logo.png')|url }}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{% if page and page.title and not page.is_homepage %}{{ page.title }} · {% endif %}{{ config.site_name }}">
+  <meta property="og:description" content="{{ description }}">
+  {% if page and page.canonical_url %}<meta property="og:url" content="{{ page.canonical_url }}">{% endif %}
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{% if page and page.title and not page.is_homepage %}{{ page.title }} · {% endif %}{{ config.site_name }}">
+  <meta name="twitter:description" content="{{ description }}">
+
+  <link rel="stylesheet" href="{{ 'assets/tailwind.css'|url }}">
+  <link rel="stylesheet" href="{{ 'assets/pygments.css'|url }}">
+  {% for path in config.extra_css %}<link rel="stylesheet" href="{{ path|url }}">{% endfor %}
+
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('artifact-json-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (error) {
+        // Storage can be unavailable in private modes.
+      }
+    })();
+  </script>
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-white font-sans text-slate-700 antialiased dark:bg-ink-950 dark:text-slate-300" data-search-index="{{ 'search/search_index.json'|url }}" data-base-url="{{ base_url }}">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  {% include "partials/header.html" %}
+
+  <div id="mobile-nav" class="fixed inset-0 z-50 hidden lg:hidden" aria-hidden="true">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" data-nav-close></div>
+    <div class="absolute inset-y-0 left-0 flex w-[19rem] max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-ink-900" role="dialog" aria-modal="true" aria-label="Documentation navigation">
+      <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-white/10">
+        <a href="{{ ''|url }}" class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 via-brand-500 to-cyan-400 text-white shadow-md shadow-brand-500/20 ring-1 ring-inset ring-white/20">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true">
+              <path d="M8.5 5H7a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h1.5"/>
+              <path d="M15.5 5H17a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-1.5"/>
+              <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="text-sm font-semibold tracking-tight text-slate-950 dark:text-white">artifact-json</span>
+        </a>
+        <button type="button" class="icon-button" data-nav-close aria-label="Close documentation navigation">
+          {{ icon('x', 'h-5 w-5') }}
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto px-4 py-5 scrollbar-thin">
+        {% include "partials/nav.html" %}
+      </div>
+    </div>
+  </div>
+
+  {% block content %}{% endblock %}
+
+  {% include "partials/footer.html" %}
+  {% include "partials/search.html" %}
+
+  <script src="{{ 'assets/app.js'|url }}" defer></script>
+  {% for script in config.extra_javascript %}<script src="{{ script|url }}" defer></script>{% endfor %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

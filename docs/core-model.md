@@ -1,3 +1,7 @@
+---
+description: The artifact-json core model: sealed JsonNode hierarchy, JsonObject, JsonArray, JsonValue, pattern matching, traversal, and equality.
+---
+
 # Core model
 
 The model is a sealed hierarchy with three concrete node types:

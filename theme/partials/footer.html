@@ -1,0 +1,64 @@
+{% from "partials/icons.html" import icon %}
+<footer class="border-t border-slate-200/80 bg-slate-50/80 dark:border-white/10 dark:bg-white/[0.02]">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <div class="lg:col-span-2">
+        <a href="{{ ''|url }}" class="inline-flex items-center gap-2.5" aria-label="artifact-json documentation home">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 via-brand-500 to-cyan-400 text-white shadow-md shadow-brand-500/20 ring-1 ring-inset ring-white/20">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true">
+              <path d="M8.5 5H7a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h1.5"/>
+              <path d="M15.5 5H17a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-1.5"/>
+              <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="text-sm font-semibold tracking-tight text-slate-950 dark:text-white">artifact-json</span>
+        </a>
+        <p class="mt-4 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
+          A zero-dependency JSON toolkit for Java 25. Parsing, streaming, patching,
+          deep search and editing, reactive streams, queries, and format conversion
+          in one jar.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            Zero runtime dependencies
+          </span>
+          <span class="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+            Apache 2.0
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">Documentation</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a class="text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="{{ 'getting-started/'|url }}">Getting started</a></li>
+          <li><a class="text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="{{ 'parsing/'|url }}">Parsing and options</a></li>
+          <li><a class="text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="{{ 'search/'|url }}">Deep search</a></li>
+          <li><a class="text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="{{ 'editing/'|url }}">Deep editing</a></li>
+          <li><a class="text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="{{ 'query/'|url }}">SQL-like queries</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">Project</h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a class="inline-flex items-center gap-1.5 text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="https://github.com/dhoondlayai/artifact-json" target="_blank" rel="noopener">GitHub {{ icon('external-link', 'h-3 w-3 opacity-50') }}</a></li>
+          <li><a class="text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="{{ 'benchmarks/'|url }}">Benchmarks</a></li>
+          <li><a class="text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="{{ 'contributing/'|url }}">Contributing</a></li>
+          <li><a class="inline-flex items-center gap-1.5 text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="https://github.com/dhoondlayai/artifact-json/blob/main/LICENSE" target="_blank" rel="noopener">License {{ icon('external-link', 'h-3 w-3 opacity-50') }}</a></li>
+          <li><a class="inline-flex items-center gap-1.5 text-slate-600 transition hover:text-brand-700 dark:text-slate-400 dark:hover:text-brand-300" href="https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22" target="_blank" rel="noopener">Maven Central {{ icon('external-link', 'h-3 w-3 opacity-50') }}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col gap-3 border-t border-slate-200 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-slate-500">
+      <p>Copyright &copy; 2026 Dhoondlay AI. Apache License 2.0.</p>
+      <p class="flex items-center gap-1.5">
+        Built with MkDocs and Tailwind CSS
+        <span class="h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-700" aria-hidden="true"></span>
+        <a href="{{ 'contributing/'|url }}" class="transition hover:text-brand-600 dark:hover:text-brand-300">Improve this site</a>
+      </p>
+    </div>
+  </div>
+</footer>

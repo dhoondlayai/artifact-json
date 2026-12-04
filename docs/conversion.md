@@ -1,3 +1,7 @@
+---
+description: Format conversion with JsonConverter between JSON, CSV, XML, YAML, Properties, Markdown, and HTML tables.
+---
+
 # Format conversion
 
 `JsonConverter` is the single entry point for text-format conversion. All

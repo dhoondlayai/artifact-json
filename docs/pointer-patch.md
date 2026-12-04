@@ -1,3 +1,7 @@
+---
+description: RFC 6901 JSON Pointer, RFC 6902 JSON Patch, and RFC 7386 merge patch for safe, deterministic document transformation.
+---
+
 # JSON Pointer and Patch
 
 artifact-json implements three related standards:

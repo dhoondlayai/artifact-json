@@ -1,3 +1,7 @@
+---
+description: Reactive streams with JsonFlow: java.util.concurrent.Flow publishers, map, filter, collect, and writers with virtual-thread backpressure.
+---
+
 # Reactive streams
 
 `JsonFlow` publishes parsed JSON values through `java.util.concurrent.Flow`, the

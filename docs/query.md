@@ -1,3 +1,7 @@
+---
+description: SQL-like queries over JSON arrays with JsonQuery: select, where, order, limit, join, grouping, and aggregation.
+---
+
 # SQL-like queries
 
 `JsonQuery` runs SQL-style operations over a `JsonArray` of `JsonObject` rows.

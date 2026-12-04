@@ -1,0 +1,15 @@
+{
+  "name": "artifact-json-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build tooling for the artifact-json documentation theme.",
+  "scripts": {
+    "docs:css": "tailwindcss -i ./theme-src/tailwind.css -o ./theme/assets/tailwind.css --minify",
+    "docs:css:watch": "tailwindcss -i ./theme-src/tailwind.css -o ./theme/assets/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/typography": "^0.5.20",
+    "tailwindcss": "^4.3.5"
+  }
+}

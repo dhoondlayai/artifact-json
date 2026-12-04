@@ -1,3 +1,7 @@
+---
+description: Install artifact-json and get started with parsing, modifying, serializing, streaming, and reactive processing.
+---
+
 # Installation and quick start
 
 ## Requirements
@@ -15,14 +19,14 @@ Maven:
 <dependency>
     <groupId>io.github.dhoondlayai</groupId>
     <artifactId>artifact-json</artifactId>
-    <version>2.1.0</version>
+    <version>2.1.2</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'io.github.dhoondlayai:artifact-json:2.1.0'
+implementation 'io.github.dhoondlayai:artifact-json:2.1.2'
 ```
 
 ## Parse and read
@@ -78,6 +82,10 @@ building an intermediate string.
 
 ## Stream an array
 
+!!! note "Use streaming for large arrays"
+    `JsonStreamReader` keeps memory proportional to one element rather than the
+    whole document. Use it instead of `FastJsonEngine.parse` for large inputs.
+
 ```java
 import io.github.dhoondlayai.artifact.json.streaming.JsonStreamReader;
 import io.github.dhoondlayai.artifact.json.streaming.ParseOptions;
@@ -106,6 +114,10 @@ List<JsonNode> records = JsonFlow
 See [Reactive streams](reactive.md) for map, filter, collect, and writers.
 
 ## Build from source
+
+!!! tip "Java 25 required"
+    artifact-json is built for Java 25 and uses sealed types, records, sequenced
+    collections, and virtual threads. Older JDKs are not supported.
 
 Windows:
 

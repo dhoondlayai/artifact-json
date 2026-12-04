@@ -1,3 +1,7 @@
+---
+description: Stream large JSON arrays in bounded memory with JsonStreamReader, and process NDJSON records with virtual-thread parallelism.
+---
+
 # Streaming arrays
 
 Large JSON arrays do not need to be loaded into a tree. `JsonStreamReader`

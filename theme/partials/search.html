@@ -1,0 +1,29 @@
+{% from "partials/icons.html" import icon %}
+<div id="search-dialog" class="fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true" aria-labelledby="search-dialog-title">
+  <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" data-search-close></div>
+  <div class="search-panel relative mx-auto mt-[8vh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/30 dark:border-white/10 dark:bg-ink-900 sm:mt-[12vh]">
+    <h2 id="search-dialog-title" class="sr-only">Search documentation</h2>
+    <div class="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-white/10">
+      <span class="text-slate-400 dark:text-slate-500">{{ icon('search', 'h-5 w-5') }}</span>
+      <input id="search-input" type="search" class="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500" placeholder="Search documentation..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+      <button type="button" class="hidden rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-medium text-slate-400 transition hover:text-slate-600 sm:block dark:border-white/10 dark:bg-white/5 dark:text-slate-500 dark:hover:text-slate-300" data-search-close>Esc</button>
+      <button type="button" class="icon-button -mr-1 h-8 w-8 sm:hidden" data-search-close aria-label="Close search">{{ icon('x', 'h-4 w-4') }}</button>
+    </div>
+    <div id="search-results" class="max-h-[58vh] overflow-y-auto p-2 scrollbar-thin" role="listbox" aria-label="Search results">
+      <div class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400" data-search-empty>
+        <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">
+          {{ icon('search', 'h-5 w-5') }}
+        </div>
+        <p>Search the artifact-json documentation.</p>
+        <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">Try “streaming”, “JsonEdit”, or “JSON Pointer”.</p>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-4 border-t border-slate-200 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-500">
+      <span class="flex items-center gap-3">
+        <span class="flex items-center gap-1"><kbd class="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-sans dark:border-white/10 dark:bg-white/5">↑</kbd><kbd class="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-sans dark:border-white/10 dark:bg-white/5">↓</kbd> navigate</span>
+        <span class="flex items-center gap-1"><kbd class="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-sans dark:border-white/10 dark:bg-white/5">↵</kbd> open</span>
+      </span>
+      <span class="hidden sm:inline">Search powered by the MkDocs index</span>
+    </div>
+  </div>
+</div>

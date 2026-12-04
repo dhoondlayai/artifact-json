@@ -1,3 +1,7 @@
+---
+description: Read and write NDJSON (JSON Lines) with JsonLines, including parallel virtual-thread processing and bounded in-flight records.
+---
+
 # NDJSON and JSON Lines
 
 NDJSON, also called JSON Lines, stores one JSON document per line. It is a common

@@ -1,6 +1,6 @@
 site_name: artifact-json
 site_description: Zero-dependency JSON for Java 25. Streaming, NDJSON, RFC 6901/6902/7386, deep search and edit, reactive Flow, SQL-like queries, and format conversion.
-site_url: https://docs.json.devartifact.online/
+site_url: https://dhoondlayai.github.io/artifact-json/
 repo_url: https://github.com/dhoondlayai/artifact-json
 repo_name: dhoondlayai/artifact-json
 edit_uri: edit/main/docs/

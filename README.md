@@ -3,7 +3,7 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.dhoondlayai/artifact-json.svg?label=Maven%20Central)](https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22)
 [![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://www.oracle.com/java/technologies/downloads/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Documentation](https://img.shields.io/badge/docs-docs.json.devartifact.online-blue.svg)](https://docs.json.devartifact.online/)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://dhoondlayai.github.io/artifact-json/)
 
 **A zero-dependency JSON library for Java 25.**
 
@@ -245,7 +245,7 @@ objects, PII masking, and custom type adapters.
 ## Documentation
 
 Full documentation, guides, and API examples are published at
-**https://docs.json.devartifact.online/**.
+**https://dhoondlayai.github.io/artifact-json/**.
 
 Key pages:
 

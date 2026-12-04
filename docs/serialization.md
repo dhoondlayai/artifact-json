@@ -1,3 +1,7 @@
+---
+description: Serialize JSON deterministically with JsonWriter: compact, pretty, canonical output, and streaming writes to output streams.
+---
+
 # Serialization
 
 artifact-json offers three serialization paths:

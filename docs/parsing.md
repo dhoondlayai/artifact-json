@@ -1,3 +1,7 @@
+---
+description: Parse JSON with FastJsonEngine, configure ParseOptions safety limits, enable lossless numbers, and handle encoding and errors.
+---
+
 # Parsing and options
 
 `FastJsonEngine` is the byte-oriented parser. It accepts the same document in
@@ -62,6 +66,11 @@ Serialization of `BigDecimal` values preserves the decimal representation unless
 canonical output is requested, which strips trailing zeros.
 
 ## Safety limits
+
+!!! warning "Always set limits for untrusted input"
+    When parsing payloads from untrusted sources, always set `maxDepth`,
+    `maxDocumentSize`, and `maxStringLength`. Unbounded parsing can exhaust
+    memory or the stack. See [Security and masking](security.md).
 
 Limits are enforced during parsing and throw `JsonParseException` before the
 document can consume unbounded resources:

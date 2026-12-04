@@ -1,3 +1,7 @@
+---
+description: Deep editing with JsonEdit: create missing containers, set and append values at any depth using RFC 6901 JSON Pointer paths.
+---
+
 # Deep editing
 
 `JsonEdit` mutates a tree by RFC 6901 pointer. It creates missing intermediate

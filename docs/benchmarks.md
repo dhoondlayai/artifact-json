@@ -1,3 +1,7 @@
+---
+description: In-house benchmark results for parsing and serialization throughput and bandwidth, with the method to run the benchmark harness.
+---
+
 # Benchmarks
 
 The repository includes a dependency-free benchmark harness at
@@ -14,7 +18,7 @@ Build the jar, then run the class with a record count:
 
 ```bash
 ./mvnw -B package -DskipTests
-java -cp target/artifact-json-2.1.0.jar \
+java -cp target/artifact-json-2.1.2.jar \
   io.github.dhoondlayai.artifact.json.bench.JsonBenchmark 20000
 ```
 
@@ -22,7 +26,7 @@ On Windows:
 
 ```powershell
 .\mvnw.cmd -B package -DskipTests
-java -cp target/artifact-json-2.1.0.jar io.github.dhoondlayai.artifact.json.bench.JsonBenchmark 20000
+java -cp target/artifact-json-2.1.2.jar io.github.dhoondlayai.artifact.json.bench.JsonBenchmark 20000
 ```
 
 The argument controls the payload size. The default is 20,000 records.

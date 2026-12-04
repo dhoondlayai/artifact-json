@@ -1,3 +1,7 @@
+---
+description: Java 25 compatibility, thread safety, dependency surface, and platform requirements for artifact-json.
+---
+
 # Compatibility
 
 ## Java version
@@ -31,14 +35,14 @@ Maven:
 <dependency>
     <groupId>io.github.dhoondlayai</groupId>
     <artifactId>artifact-json</artifactId>
-    <version>2.1.0</version>
+    <version>2.1.2</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'io.github.dhoondlayai:artifact-json:2.1.0'
+implementation 'io.github.dhoondlayai:artifact-json:2.1.2'
 ```
 
 ## Thread safety

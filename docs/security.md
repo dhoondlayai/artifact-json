@@ -1,3 +1,7 @@
+---
+description: Security controls for parsing untrusted input: bounds, safe access with JsonShield, redaction with JsonMasker, PII annotations, validation, and audit trails.
+---
+
 # Security and masking
 
 artifact-json is designed for services that parse untrusted input and for code
@@ -168,6 +172,11 @@ with a narrow mutation service that records each accepted change.
 - Treat generated patches as untrusted input until reviewed.
 
 ## Logging guidance
+
+!!! warning "Never log raw request bodies"
+    Do not put raw request bodies into exception messages in production, and never
+    log access tokens from headers, query strings, or JSON fields. Redact secrets
+    before logging, tracing, or returning an error payload.
 
 1. Parse with explicit limits.
 2. Validate required fields before use.

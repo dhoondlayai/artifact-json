@@ -1,3 +1,7 @@
+---
+description: Deep search JSON trees with JsonSearch, find every match with RFC 6901 paths, and edit values at any depth.
+---
+
 # Deep search
 
 `JsonSearch` finds nodes anywhere in a JSON tree. Every search is an iterative

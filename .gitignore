@@ -6,6 +6,7 @@ target/
 .settings/
 site/
 docs/javadoc/
+node_modules/
 *.class
 *.jar
 *.exe

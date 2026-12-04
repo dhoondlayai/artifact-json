@@ -1,3 +1,7 @@
+---
+description: Data binding with CustomObjectMapper: serialize and deserialize Java objects with annotations for naming, aliases, ignore rules, PII masking, and type adapters.
+---
+
 # Data binding and proxies
 
 artifact-json has three ways to connect Java objects and JSON:

@@ -7,34 +7,14 @@ edit_uri: edit/main/docs/
 copyright: Copyright &copy; 2026 Dhoondlay AI. Apache License 2.0.
 
 theme:
-  name: material
+  name: null
+  custom_dir: theme
+  locale: en
   logo: assets/logo.png
   favicon: assets/logo.png
-  language: en
-  palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - scheme: slate
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
-  features:
-    - navigation.tabs
-    - navigation.sections
-    - navigation.indexes
-    - navigation.top
-    - navigation.footer
-    - search.highlight
-    - search.suggest
-    - content.code.copy
-    - content.action.edit
-    - toc.follow
+  search_index_only: true
+  static_templates:
+    - 404.html
 
 nav:
   - Home: index.md
@@ -87,10 +67,3 @@ markdown_extensions:
 
 extra:
   generator: false
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/dhoondlayai/artifact-json
-      name: GitHub
-
-extra_css:
-  - assets/extra.css

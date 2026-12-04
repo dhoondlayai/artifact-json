@@ -108,7 +108,7 @@ public final class JsonLines {
         ParseOptions opts = options == null ? ParseOptions.DEFAULT : options;
 
         AtomicReference<Throwable> failure = new AtomicReference<>();
-        Semaphore permits = new Semaphore(Math.max(2, Runtime.getRuntime().availableProcessors()));
+        Semaphore permits = new Semaphore(Math.max(2, opts.parallelism()));
         ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
         try {
             try (BufferedReader buffered = reader instanceof BufferedReader br

@@ -12,6 +12,12 @@ The harness warms up the JIT, runs three measurement rounds, and reports the
 median. It intentionally avoids a benchmark framework so the library keeps a
 zero-dependency build.
 
+The harness reports five operations: `parse(byte[])`, `parse(String)`,
+serialization with `JsonWriter`, serialization with `toString()`, and
+`streamArray` with `JsonStreamReader`. The streaming line measures the
+byte-oriented, single-pass reader that parses each array element directly from
+its buffer without building an intermediate `String`.
+
 ## Run it
 
 Build the jar, then run the class with a record count:
@@ -80,6 +86,26 @@ increase. Byte-array parsing stays ahead of string parsing because it avoids
 creating a Java `String` for the whole document. `JsonWriter` is faster than
 `toString()` for the same reason: it writes tokens directly instead of building
 an intermediate string.
+
+### Parser throughput optimizations
+
+`FastJsonEngine` and `JsonStreamReader` were optimized for large, deeply nested
+inputs without changing their public APIs:
+
+- **SWAR scanning** — string and whitespace scanning process eight bytes per
+  machine word using `VarHandle` loads and branch-free bit tests.
+- **Single-pass streaming** — `JsonStreamReader` scans raw UTF-8 bytes and
+  parses each element directly from its buffer, removing the previous
+  `StringBuilder` + second parse per element.
+- **Pre-sized collections** — parsed objects and arrays start at
+  `initialCapacity` (default 16) so the backing collections grow once.
+- **Shared scalar singletons** — `true`, `false`, and `null` reuse immutable
+  `JsonValue` instances.
+- **Optional key interning** — `withInternKeys(true)` shares repeated object
+  keys across rows, cutting allocations and hashing cost for arrays of records.
+
+Run the harness with a large record count (for example `1000000`) to measure
+these paths on your own hardware.
 
 ## Interpretation
 

@@ -6,6 +6,8 @@ description: Stream large JSON arrays in bounded memory with JsonStreamReader, a
 
 Large JSON arrays do not need to be loaded into a tree. `JsonStreamReader` parses one array element at a time and hands it to a consumer, keeping memory proportional to the largest single element rather than the whole document.
 
+The reader is **byte-oriented** and **single-pass**: it scans raw UTF-8 bytes (no per-character decode) and parses each element directly from its byte buffer. There is no intermediate `String` and no second parse pass, which makes streaming large arrays substantially faster than materializing a tree.
+
 ## Read an array incrementally
 
 ```java

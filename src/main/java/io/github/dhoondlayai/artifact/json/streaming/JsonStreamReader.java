@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 /**
- * <h2>JsonStreamReader â€” Pull-Based Reader for Large JSON</h2>
+ * <h2>JsonStreamReader — Pull-Based Reader for Large JSON</h2>
  *
  * <p>
  * Reads a root-level JSON array one element at a time directly from the input
@@ -18,9 +18,10 @@ import java.util.function.Consumer;
  * </p>
  *
  * <p>
- * The reader is a hand-written state machine that tracks structural depth with
- * two {@code int}/{@code boolean} flags instead of allocating token objects, so
- * the per-character overhead is a single switch.
+ * The reader is a hand-written, <b>byte-oriented</b> state machine. It scans
+ * raw UTF-8 bytes (no per-character decode) and parses each element
+ * <b>directly</b> from its byte buffer — there is no intermediate
+ * {@code String} and no second parse pass.
  * </p>
  *
  * <h3>Example:</h3>
@@ -36,19 +37,21 @@ import java.util.function.Consumer;
  */
 public final class JsonStreamReader implements Closeable {
 
-    private final Reader reader;
+    private final InputStream in;
     private final ParseOptions options;
 
-    /** Sentinel meaning "no pushed-back character". */
-    private static final int EMPTY = Integer.MIN_VALUE;
-    private int pushback = EMPTY;
+    private byte[] buf = new byte[65536];
+    private int len = 0;
+    private int pos = 0;
+    private boolean eof = false;
+    private int pushback = -1;
 
     public JsonStreamReader(InputStream in) {
         this(in, ParseOptions.DEFAULT);
     }
 
     public JsonStreamReader(InputStream in, ParseOptions options) {
-        this.reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 65536);
+        this.in = in;
         this.options = options == null ? ParseOptions.DEFAULT : options;
     }
 
@@ -57,10 +60,20 @@ public final class JsonStreamReader implements Closeable {
     }
 
     public JsonStreamReader(Reader reader, ParseOptions options) {
-        this.reader = reader instanceof BufferedReader
-                ? reader
-                : new BufferedReader(reader, 65536);
-        this.options = options == null ? ParseOptions.DEFAULT : options;
+        this(readAllBytes(reader), options);
+    }
+
+    private static InputStream readAllBytes(Reader reader) {
+        try {
+            StringBuilder sb = new StringBuilder(8192);
+            char[] cbuf = new char[8192];
+            int n;
+            while ((n = reader.read(cbuf)) != -1)
+                sb.append(cbuf, 0, n);
+            return new ByteArrayInputStream(sb.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to read from Reader", e);
+        }
     }
 
     /**
@@ -120,23 +133,21 @@ public final class JsonStreamReader implements Closeable {
      * Blank lines are skipped.
      */
     public void streamLines(Consumer<JsonNode> consumer) throws IOException {
-        StringBuilder line = new StringBuilder(256);
+        ByteBuf line = new ByteBuf(256);
         while (true) {
-            line.setLength(0);
+            line.clear();
             int c;
             boolean sawAny = false;
-            while ((c = readChar()) != -1) {
+            while ((c = read()) != -1) {
                 sawAny = true;
                 if (c == '\n')
                     break;
                 if (c != '\r')
-                    line.append((char) c);
+                    line.add(c);
             }
             if (!sawAny)
                 return;
-            String text = line.toString().strip();
-            if (!text.isEmpty())
-                consumer.accept(FastJsonEngine.parse(text, options));
+            consumer.accept(FastJsonEngine.parseRange(line.data(), 0, line.size(), options));
             if (c == -1)
                 return;
         }
@@ -147,38 +158,37 @@ public final class JsonStreamReader implements Closeable {
      * memory; use {@link #streamArray} for large inputs).
      */
     public JsonNode readFull() throws IOException {
-        StringBuilder sb = new StringBuilder(8192);
-        char[] buf = new char[8192];
-        int n;
-        while ((n = reader.read(buf)) != -1)
-            sb.append(buf, 0, n);
-        return FastJsonEngine.parse(sb.toString(), options);
+        ByteBuf all = new ByteBuf(8192);
+        int c;
+        while ((c = read()) != -1)
+            all.add(c);
+        return FastJsonEngine.parseRange(all.data(), 0, all.size(), options);
     }
 
     //
-    // Internal state machine
+    // Internal state machine (byte-oriented)
     //
 
     private JsonNode readValue(int first) throws IOException {
         return switch (first) {
             case '{', '[' -> readContainer(first);
-            case '"' -> readStringToken();
+            case '"' -> readStringToken(first);
             default -> readPrimitive(first);
         };
     }
 
     private JsonNode readContainer(int first) throws IOException {
-        StringBuilder sb = new StringBuilder(256);
-        sb.append((char) first);
+        ByteBuf b = new ByteBuf(256);
+        b.add(first);
         int depth = 1;
         boolean inString = false;
         boolean escaped = false;
 
         while (depth > 0) {
-            int c = readChar();
+            int c = read();
             if (c == -1)
                 throw new JsonParseException("Unexpected end of input inside JSON value");
-            sb.append((char) c);
+            b.add(c);
             if (inString) {
                 if (escaped) {
                     escaped = false;
@@ -195,18 +205,18 @@ public final class JsonStreamReader implements Closeable {
                 depth--;
             }
         }
-        return FastJsonEngine.parse(sb.toString(), options);
+        return FastJsonEngine.parseRange(b.data(), 0, b.size(), options);
     }
 
-    private JsonNode readStringToken() throws IOException {
-        StringBuilder sb = new StringBuilder(64);
-        sb.append('"');
+    private JsonNode readStringToken(int first) throws IOException {
+        ByteBuf b = new ByteBuf(64);
+        b.add(first);
         boolean escaped = false;
         while (true) {
-            int c = readChar();
+            int c = read();
             if (c == -1)
                 throw new JsonParseException("Unterminated string");
-            sb.append((char) c);
+            b.add(c);
             if (escaped) {
                 escaped = false;
             } else if (c == '\\') {
@@ -215,42 +225,52 @@ public final class JsonStreamReader implements Closeable {
                 break;
             }
         }
-        return FastJsonEngine.parse(sb.toString(), options);
+        return FastJsonEngine.parseRange(b.data(), 0, b.size(), options);
     }
 
     private JsonNode readPrimitive(int first) throws IOException {
-        StringBuilder sb = new StringBuilder(16);
-        sb.append((char) first);
+        ByteBuf b = new ByteBuf(16);
+        b.add(first);
         while (true) {
-            int c = readChar();
+            int c = read();
             if (c == -1)
                 break;
             if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ',' || c == ']' || c == '}') {
                 unread(c);
                 break;
             }
-            sb.append((char) c);
+            b.add(c);
         }
-        return FastJsonEngine.parse(sb.toString(), options);
+        return FastJsonEngine.parseRange(b.data(), 0, b.size(), options);
     }
 
     private int nextNonWhitespace() throws IOException {
         int c;
         do {
-            c = readChar();
+            c = read();
             if (c == -1)
                 return -1;
         } while (c == ' ' || c == '\t' || c == '\r' || c == '\n');
         return c;
     }
 
-    private int readChar() throws IOException {
-        if (pushback != EMPTY) {
+    private int read() throws IOException {
+        if (pushback != -1) {
             int c = pushback;
-            pushback = EMPTY;
+            pushback = -1;
             return c;
         }
-        return reader.read();
+        if (pos >= len) {
+            if (eof)
+                return -1;
+            len = in.read(buf);
+            pos = 0;
+            if (len < 0) {
+                eof = true;
+                return -1;
+            }
+        }
+        return buf[pos++] & 0xFF;
     }
 
     private void unread(int c) {
@@ -259,6 +279,37 @@ public final class JsonStreamReader implements Closeable {
 
     @Override
     public void close() throws IOException {
-        reader.close();
+        in.close();
+    }
+
+    /** Minimal growable byte buffer. */
+    private static final class ByteBuf {
+        private byte[] data;
+        private int size;
+
+        ByteBuf(int initial) {
+            data = new byte[initial];
+        }
+
+        void add(int b) {
+            if (size == data.length) {
+                byte[] grown = new byte[data.length << 1];
+                System.arraycopy(data, 0, grown, 0, size);
+                data = grown;
+            }
+            data[size++] = (byte) b;
+        }
+
+        void clear() {
+            size = 0;
+        }
+
+        byte[] data() {
+            return data;
+        }
+
+        int size() {
+            return size;
+        }
     }
 }

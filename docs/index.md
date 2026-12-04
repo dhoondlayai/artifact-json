@@ -1,5 +1,5 @@
 ---
-description: A zero-dependency JSON toolkit for Java 25. Parsing, streaming, patching, deep search and editing, reactive streams, queries, and format conversion in one jar.
+description: A zero-dependency JSON toolkit for Java 25. Parsing, streaming, patching, deep search and editing, reactive streams, queries, and format conversion in one JAR.
 ---
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.dhoondlayai/artifact-json.svg?label=Maven%20Central)](https://search.maven.org/search?q=g:%22io.github.dhoondlayai%22%20AND%20a:%22artifact-json%22)
@@ -16,6 +16,7 @@ import io.github.dhoondlayai.artifact.json.model.JsonNode;
 import io.github.dhoondlayai.artifact.json.streaming.FastJsonEngine;
 import io.github.dhoondlayai.artifact.json.streaming.JsonWriter;
 
+// Parse JSON from a text block
 JsonNode root = FastJsonEngine.parse("""
         {
           "user": {
@@ -25,16 +26,20 @@ JsonNode root = FastJsonEngine.parse("""
         }
         """);
 
+// Read values with safe navigation
 String name = root.get("user").get("name").asText();
 
+// Resolve optional paths using JSON Pointer (RFC 6901)
 String city = JsonPointer
         .resolveOptional(root, "/user/address/city")
         .map(JsonNode::asText)
         .orElse("unknown");
 
+// Edit at any depth — creates missing containers automatically
 JsonEdit.set(root, "/user/address/city", "London");
 JsonEdit.append(root, "/user/roles", "engineer");
 
+// Serialize with canonical (deterministic) output
 String canonical = JsonWriter.toCanonicalString(root);
 ```
 
@@ -42,7 +47,7 @@ The same operations work without a schema, generated classes, or reflection.
 
 ## Install
 
-Maven:
+### Maven
 
 ```xml
 <dependency>
@@ -52,19 +57,19 @@ Maven:
 </dependency>
 ```
 
-Gradle:
+### Gradle
 
 ```groovy
 implementation 'io.github.dhoondlayai:artifact-json:2.1.2'
 ```
 
-Java 25 or newer is required. The library has no runtime dependencies.
+> **Requirements:** Java 25 or newer. The library has no runtime dependencies.
 
 ## Why artifact-json
 
 | Area | What you get |
 | :--- | :--- |
-| Runtime | A single jar with no transitive dependencies |
+| Runtime | A single JAR with no transitive dependencies |
 | Java version | Built for Java 25 and modern JVM data structures |
 | Parsing | `String`, `byte[]`, `ByteBuffer`, `InputStream`, and `Reader` entry points |
 | Streaming | Bounded-memory array streaming and virtual-thread NDJSON processing |
@@ -97,15 +102,10 @@ Java 25 or newer is required. The library has no runtime dependencies.
 
 ## Design principles
 
-1. **In-house code.** Parsing, serialization, search, editing, patching, and
-   streaming are implemented in this repository. There is no runtime delegation
-   to another JSON library.
-2. **Predictable behavior.** RFC-based addressing and patching, deterministic
-   canonical output, and explicit exceptions for invalid paths and types.
-3. **Modern JVM.** Sealed types, pattern matching, sequenced collections, and
-   virtual threads are used where they improve correctness or throughput.
-4. **Bounded resources.** Parse limits, streaming readers, and backpressure-aware
-   reactive publishers make large inputs manageable.
+1. **In-house code.** Parsing, serialization, search, editing, patching, and streaming are implemented in this repository. There is no runtime delegation to another JSON library.
+2. **Predictable behavior.** RFC-based addressing and patching, deterministic canonical output, and explicit exceptions for invalid paths and types.
+3. **Modern JVM.** Sealed types, pattern matching, sequenced collections, and virtual threads are used where they improve correctness or throughput.
+4. **Bounded resources.** Parse limits, streaming readers, and backpressure-aware reactive publishers make large inputs manageable.
 
 ## License
 

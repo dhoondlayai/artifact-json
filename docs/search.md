@@ -4,12 +4,9 @@ description: Deep search JSON trees with JsonSearch, find every match with RFC 6
 
 # Deep search
 
-`JsonSearch` finds nodes anywhere in a JSON tree. Every search is an iterative
-depth-first walk that carries an RFC 6901 JSON Pointer, so a result can be passed
-directly to `JsonPointer` or `JsonEdit`.
+`JsonSearch` finds nodes anywhere in a JSON tree. Every search is an iterative depth-first walk that carries an RFC 6901 JSON Pointer, so a result can be passed directly to `JsonPointer` or `JsonEdit`.
 
-There is no recursion limit beyond the parsed document depth, and child
-collections are traversed through non-copying reversed views.
+There is no recursion limit beyond the parsed document depth, and child collections are traversed through non-copying reversed views.
 
 ## Results
 
@@ -20,8 +17,7 @@ public record JsonMatch(String path, JsonNode node) {
 }
 ```
 
-The path is an RFC 6901 pointer such as `/store/book/0/title`. Field names are
-escaped with `~0` for `~` and `~1` for `/`.
+The path is an RFC 6901 pointer such as `/store/book/0/title`. Field names are escaped with `~0` for `~` and `~1` for `/`.
 
 ## Walk the tree
 
@@ -54,8 +50,7 @@ long count = JsonSearch.count(root, node -> node.asDouble() > 100);
 List<String> paths = JsonSearch.paths(root, node -> node.asDouble() > 100);
 ```
 
-`first` and `exists` stop as soon as a match is found. `all`, `count`, and `paths`
-visit the whole tree.
+`first` and `exists` stop as soon as a match is found. `all`, `count`, and `paths` visit the whole tree.
 
 ## Field searches
 
@@ -76,8 +71,7 @@ List<JsonMatch> fiction =
         JsonSearch.byKeyValue(root, "category", "fiction");
 ```
 
-`byValue` matches scalar values. Numbers are compared numerically, so `1`, `1.0`,
-and `1L` match each other:
+`byValue` matches scalar values. Numbers are compared numerically, so `1`, `1.0`, and `1L` match each other:
 
 ```java
 List<JsonMatch> tens = JsonSearch.byValue(root, 10);
@@ -93,8 +87,7 @@ JsonSearch.byKeyContaining(root, "auth");      // field names only
 JsonSearch.containing(root, "error");           // field names and string values
 ```
 
-`containing` is useful for broad diagnostics, log exploration, and redaction
-audits. It is not a full-text index; it walks the tree on each call.
+> **Note:** `containing` is useful for broad diagnostics, log exploration, and redaction audits. It is not a full-text index; it walks the tree on each call.
 
 ## Numeric ranges
 
@@ -102,8 +95,7 @@ audits. It is not a full-text index; it walks the tree on each call.
 List<JsonMatch> midRange = JsonSearch.numbersBetween(root, 10, 20);
 ```
 
-The range is inclusive on both ends. `min > max` throws
-`IllegalArgumentException`.
+The range is inclusive on both ends. `min > max` throws `IllegalArgumentException`.
 
 ## Level searches
 
@@ -115,8 +107,7 @@ List<JsonMatch> objects = JsonSearch.objectsAtLevel(root, 2);
 List<JsonMatch> arrays = JsonSearch.arraysAtLevel(root, 2);
 ```
 
-Level searches are useful for schema inspection and for rules that apply to a
-specific nesting depth.
+Level searches are useful for schema inspection and for rules that apply to a specific nesting depth.
 
 ## Editing with search results
 
@@ -128,15 +119,13 @@ for (JsonMatch match : JsonSearch.byKey(root, "status")) {
 }
 ```
 
-When replacing or removing nodes, collect the paths first if the edit can change
-the structure. See [Deep editing](editing.md).
+> **Warning:** When replacing or removing nodes, collect the paths first if the edit can change the structure. See [Deep editing](editing.md).
 
 ## Null and deep documents
 
 - A `null` root produces empty results and a no-op walk.
 - Negative levels are rejected.
-- The walk is iterative, so deeply nested documents do not consume the Java call
-  stack.
+- The walk is iterative, so deeply nested documents do not consume the Java call stack.
 
 ## Related pages
 

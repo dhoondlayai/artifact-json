@@ -4,12 +4,9 @@ description: Deep editing with JsonEdit: create missing containers, set and appe
 
 # Deep editing
 
-`JsonEdit` mutates a tree by RFC 6901 pointer. It creates missing intermediate
-objects and arrays, so one call can build a path such as
-`/orders/0/customer/address/city`.
+`JsonEdit` mutates a tree by RFC 6901 pointer. It creates missing intermediate objects and arrays, so one call can build a path such as `/orders/0/customer/address/city`.
 
-All editing methods return the document root. If the original root was `null`,
-the returned value is the newly created root.
+All editing methods return the document root. If the original root was `null`, the returned value is the newly created root.
 
 ## Set a value
 
@@ -33,8 +30,7 @@ The path is created as needed:
 {"user":{"name":"Ada","address":{"city":"London"}}}
 ```
 
-If an intermediate value is a scalar, it is replaced with the container required
-by the next pointer token:
+If an intermediate value is a scalar, it is replaced with the container required by the next pointer token:
 
 ```java
 JsonNode root = FastJsonEngine.parse("{\"user\":\"unknown\"}");
@@ -66,8 +62,7 @@ For arrays, the index must be between `0` and `size`, inclusive. `-` means appen
 
 ## Append
 
-`append` appends to the array at the pointer and creates the array if it is
-missing:
+`append` appends to the array at the pointer and creates the array if it is missing:
 
 ```java
 JsonNode root = new JsonObject();
@@ -80,7 +75,7 @@ JsonEdit.append(root, "/matrix/0", 1);
 // {"tags":["json","java"],"matrix":[1]}
 ```
 
-If the target exists but is not an array, `append` throws `JsonPathException`.
+> **Warning:** If the target exists but is not an array, `append` throws `JsonPathException`.
 
 ## Remove
 
@@ -91,8 +86,7 @@ JsonEdit.remove(root, "/user/name");   // {"user":{},"tags":[1,2]}
 JsonEdit.remove(root, "/tags/0");      // {"user":{},"tags":[2]}
 ```
 
-`remove(root, "")` returns `null` because the root itself is removed. Missing
-paths and invalid array indices throw `JsonPathException`.
+`remove(root, "")` returns `null` because the root itself is removed. Missing paths and invalid array indices throw `JsonPathException`.
 
 ## Transform an existing value
 
@@ -103,8 +97,7 @@ JsonEdit.transform(root, "/user/name", node ->
         new JsonValue(node.asText().toUpperCase()));
 ```
 
-If the path is missing, a new object is supplied to the transformer, which can
-return any node. This makes it convenient to create a value conditionally:
+If the path is missing, a new object is supplied to the transformer, which can return any node. This makes it convenient to create a value conditionally:
 
 ```java
 JsonEdit.transform(root, "/flags/beta", current ->
@@ -121,8 +114,7 @@ JsonArray roles = JsonEdit.ensureArray(root, "/user/roles");
 roles.add("admin").add("engineer");
 ```
 
-Both methods return the target container. If the existing value has a different
-type, it is replaced.
+Both methods return the target container. If the existing value has a different type, it is replaced.
 
 ## Edit every node at a level
 
@@ -134,12 +126,9 @@ int appended = JsonEdit.addAtLevel(root, 1, new JsonValue("new"));
 List<JsonMatch> ids = JsonEdit.fieldsAtLevel(root, 1, "id");
 ```
 
-- `putAtLevel` sets a field on every object at exactly the given level and
-  returns the number of objects changed.
-- `addAtLevel` appends a value to every array at exactly the given level and
-  returns the number of arrays changed.
-- `fieldsAtLevel` returns direct fields with the given name on objects at the
-  level. It does not recurse below that level.
+- `putAtLevel` sets a field on every object at exactly the given level and returns the number of objects changed.
+- `addAtLevel` appends a value to every array at exactly the given level and returns the number of arrays changed.
+- `fieldsAtLevel` returns direct fields with the given name on objects at the level. It does not recurse below that level.
 
 Example:
 
@@ -158,8 +147,7 @@ List<JsonMatch> ids = JsonEdit.fieldsAtLevel(root, 1, "id");
 
 ## Numeric pointers
 
-JSON Pointer does not distinguish object keys from array indices. `JsonEdit`
-chooses the container type for a newly created path from the next token:
+JSON Pointer does not distinguish object keys from array indices. `JsonEdit` chooses the container type for a newly created path from the next token:
 
 - `-` or all digits: create a `JsonArray`.
 - Anything else: create a `JsonObject`.
@@ -169,8 +157,7 @@ JsonEdit.set(null, "/items/0/name", "widget");
 // {"items":[{"name":"widget"}]}
 ```
 
-If an object legitimately has numeric keys, create the object first so the
-existing type is used instead of the heuristic.
+> **Note:** If an object legitimately has numeric keys, create the object first so the existing type is used instead of the heuristic.
 
 ## Error handling
 
@@ -182,14 +169,11 @@ existing type is used instead of the heuristic.
 - Appending to a scalar.
 - Traversing into a scalar root.
 
-Missing paths are created by `set`, `insert`, and `append`; `remove` requires the
-path to exist.
+Missing paths are created by `set`, `insert`, and `append`; `remove` requires the path to exist.
 
 ## Threading and structural changes
 
-Editing is in-place. Do not edit a tree concurrently from multiple threads. When
-editing many search results, collect paths first if the edit can remove or
-reorder elements:
+Editing is in-place. Do not edit a tree concurrently from multiple threads. When editing many search results, collect paths first if the edit can remove or reorder elements:
 
 ```java
 List<String> paths = JsonSearch.paths(root, node -> node.asText().equals("old"));

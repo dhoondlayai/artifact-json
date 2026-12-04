@@ -4,9 +4,7 @@ description: Format conversion with JsonConverter between JSON, CSV, XML, YAML, 
 
 # Format conversion
 
-`JsonConverter` is the single entry point for text-format conversion. All
-conversions are implemented in this repository and require no additional
-artifacts.
+`JsonConverter` is the single entry point for text-format conversion. All conversions are implemented in this repository and require no additional artifacts.
 
 ## Supported directions
 
@@ -20,8 +18,7 @@ artifacts.
 | Markdown table | `toMarkdownTable` | Not provided |
 | HTML table | `toHtmlTable` | Not provided |
 
-For unsupported directions, use the format's own parser or convert through an
-intermediate JSON document.
+For unsupported directions, use the format's own parser or convert through an intermediate JSON document.
 
 ## JSON text
 
@@ -36,14 +33,11 @@ String pretty = JsonConverter.toPrettyString(node, 2);
 String minified = JsonConverter.toMinified(node);
 ```
 
-For direct stream output and canonical JSON, use
-[`JsonWriter`](serialization.md).
+> **Note:** For direct stream output and canonical JSON, use [`JsonWriter`](serialization.md).
 
 ## CSV
 
-`toCsv` expects an array of objects. Headers come from the keys of the first
-object. Missing fields become empty cells. Values are quoted only when they
-contain the delimiter, a quote, or a newline.
+`toCsv` expects an array of objects. Headers come from the keys of the first object. Missing fields become empty cells. Values are quoted only when they contain the delimiter, a quote, or a newline.
 
 ```java
 import io.github.dhoondlayai.artifact.json.model.JsonArray;
@@ -59,12 +53,9 @@ String semicolons = JsonConverter.toCsv(rows, ';', true);
 String withoutHeader = JsonConverter.toCsv(rows, ',', false);
 ```
 
-`fromCsv` uses the first line as headers and auto-detects `null`, booleans,
-integers, and decimals. Everything else remains a string. Rows shorter than the
-header produce empty cells.
+`fromCsv` uses the first line as headers and auto-detects `null`, booleans, integers, and decimals. Everything else remains a string. Rows shorter than the header produce empty cells.
 
-CSV quoting handles embedded commas, quotes, and newlines. A cell that is
-intentionally empty is read back as JSON `null`.
+CSV quoting handles embedded commas, quotes, and newlines. A cell that is intentionally empty is read back as JSON `null`.
 
 ## XML
 
@@ -72,12 +63,9 @@ intentionally empty is read back as JSON `null`.
 String xml = JsonConverter.toXml(node, "root");
 ```
 
-Objects become elements, scalar values become text content, and arrays become
-repeated elements with the array's tag name. Tag names are sanitized to XML-safe
-characters. Text is XML-escaped.
+Objects become elements, scalar values become text content, and arrays become repeated elements with the array's tag name. Tag names are sanitized to XML-safe characters. Text is XML-escaped.
 
-Attributes and mixed content are not modeled. This is an export format for
-tree-shaped JSON, not a general XML binding.
+> **Note:** Attributes and mixed content are not modeled. This is an export format for tree-shaped JSON, not a general XML binding.
 
 ## YAML
 
@@ -86,13 +74,9 @@ String yaml = JsonConverter.toYaml(node);
 JsonNode parsed = JsonConverter.fromYaml(yaml);
 ```
 
-The YAML writer handles nested objects and arrays with two-space indentation and
-quotes strings that could be misread as other scalar types.
+The YAML writer handles nested objects and arrays with two-space indentation and quotes strings that could be misread as other scalar types.
 
-The YAML reader is intentionally small: it supports block mappings and nested
-mappings, comments, and scalar detection. It does not parse block sequences,
-anchors, aliases, multi-document streams, or advanced scalar syntax. For complex
-YAML, use a dedicated YAML library and convert its result to JSON first.
+The YAML reader is intentionally small: it supports block mappings and nested mappings, comments, and scalar detection. It does not parse block sequences, anchors, aliases, multi-document streams, or advanced scalar syntax. For complex YAML, use a dedicated YAML library and convert its result to JSON first.
 
 ## Properties
 
@@ -100,8 +84,7 @@ YAML, use a dedicated YAML library and convert its result to JSON first.
 String properties = JsonConverter.toProperties(node);
 ```
 
-Nested objects are flattened with dot-separated keys. Array elements are indexed
-from zero:
+Nested objects are flattened with dot-separated keys. Array elements are indexed from zero:
 
 ```text
 server.host=localhost
@@ -110,28 +93,24 @@ roles.0=admin
 roles.1=engineer
 ```
 
-Values are written with backslashes escaped. `null` becomes an empty value. The
-output is intended for simple configuration export; it is not a full
-`java.util.Properties` escaping implementation.
+Values are written with backslashes escaped. `null` becomes an empty value. The output is intended for simple configuration export; it is not a full `java.util.Properties` escaping implementation.
 
 ## Tables
 
-Markdown:
+### Markdown
 
 ```java
 String markdown = JsonConverter.toMarkdownTable(rows);
 ```
 
-HTML:
+### HTML
 
 ```java
 String html = JsonConverter.toHtmlTable(rows);
 String styled = JsonConverter.toHtmlTable(rows, "data-table");
 ```
 
-Both table converters expect an array of objects and use the first object's keys
-as columns. Markdown cells are written as-is; escape pipe characters in values
-if they can contain `|`. HTML values are escaped.
+Both table converters expect an array of objects and use the first object's keys as columns. Markdown cells are written as-is; escape pipe characters in values if they can contain `|`. HTML values are escaped.
 
 ## Choosing the right API
 
